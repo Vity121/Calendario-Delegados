@@ -53,6 +53,11 @@ const ICONO_SOL = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" s
 
 const ICONO_LUNA = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg>`;
 
+// Detectar si estamos en pantalla móvil
+function esPantallaMovil() {
+  return window.innerWidth <= 600;
+}
+
 // --- GESTIÓN DEL TEMA SEGÚN SISTEMA ---
 function inicializarTema() {
   const prefiereOscuro = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
@@ -127,6 +132,11 @@ document.addEventListener("DOMContentLoaded", async () => {
   inicializarTema();
   configurarEventosUI();
 
+  // Re-renderizar si el usuario gira el móvil o cambia tamaño de ventana
+  window.addEventListener("resize", () => {
+    renderizarCalendario();
+  });
+
   const params = new URLSearchParams(window.location.search);
   const claseCompartidaUID = params.get("clase");
 
@@ -146,7 +156,8 @@ async function activarModoSoloLectura(uidClase) {
   document.getElementById("readonly-box").classList.remove("oculto");
   document.getElementById("tab-config-btn").classList.add("oculto");
   document.getElementById("acciones-delegado").classList.add("oculto");
-  document.getElementById("texto-ayuda-clic").textContent = "👀 Haz clic en un día con eventos para ver los detalles";
+  document.getElementById("btn-copiar-wa").classList.add("oculto"); // Ocultar WhatsApp en modo lectura
+  document.getElementById("texto-ayuda-clic").textContent = "👀 Haz clic en un día para ver los detalles";
 
   const docSnap = await getDoc(doc(db, "calendarios", uidClase));
   if (docSnap.exists()) {
@@ -254,6 +265,18 @@ async function guardarEnNube() {
 }
 
 // --- RENDERIZADO DEL CALENDARIO ---
+function obtenerInfoFestivoDia(fechaISO) {
+  const festivosMun = (datos.municipio && calendarioEscolar.municipios?.[datos.municipio]) || [];
+  const todosFestivos = [...(calendarioEscolar.festivosComunes || []), ...festivosMun];
+  const festivo = todosFestivos.find(f => f.fecha === fechaISO);
+  if (festivo) return festivo.motivo;
+
+  const vacacion = (calendarioEscolar.vacaciones || []).find(r => fechaISO >= r.inicio && fechaISO <= r.fin);
+  if (vacacion) return vacacion.motivo;
+
+  return null;
+}
+
 function renderizarTodo() {
   renderizarCalendario();
   renderizarProximos7Dias();
@@ -264,6 +287,7 @@ function renderizarCalendario() {
   const grid = document.getElementById("grid-calendario");
   grid.innerHTML = "";
 
+  const movil = esPantallaMovil();
   const year = fechaVisualizada.getFullYear();
   const month = fechaVisualizada.getMonth();
   const hoyISO = new Date().toISOString().split("T")[0];
@@ -282,8 +306,6 @@ function renderizarCalendario() {
     grid.appendChild(celdaVacia);
   }
 
-  const festivosMun = (datos.municipio && calendarioEscolar.municipios?.[datos.municipio]) || [];
-  const todosFestivos = [...(calendarioEscolar.festivosComunes || []), ...festivosMun];
   const infoEtapa = calendarioEscolar.etapas?.[datos.etapa] || {};
 
   for (let dia = 1; dia <= diasEnMes; dia++) {
@@ -300,22 +322,19 @@ function renderizarCalendario() {
 
     // Hitos de inicio / fin de curso según etapa
     if (fechaISO === infoEtapa.inicioCurso) {
-      celda.innerHTML += `<span class="etiqueta-hito">Inicio de curso</span>`;
+      celda.innerHTML += `<span class="etiqueta-hito">${movil ? "INI" : "Inicio de curso"}</span>`;
     } else if (fechaISO === infoEtapa.finCurso) {
-      celda.innerHTML += `<span class="etiqueta-hito">Fin de curso</span>`;
+      celda.innerHTML += `<span class="etiqueta-hito">${movil ? "FIN" : "Fin de curso"}</span>`;
     }
 
-    // Festivos y vacaciones
-    const festivo = todosFestivos.find(f => f.fecha === fechaISO);
-    const vacacion = (calendarioEscolar.vacaciones || []).find(r => fechaISO >= r.inicio && fechaISO <= r.fin);
-
-    if (festivo || vacacion) {
+    // Festivos y vacaciones: en móvil muestra "FES", en PC el motivo completo
+    const motivoFestivo = obtenerInfoFestivoDia(fechaISO);
+    if (motivoFestivo) {
       celda.classList.add("dia-festivo");
-      const motivo = festivo ? festivo.motivo : vacacion.motivo;
-      celda.innerHTML += `<span class="etiqueta-festivo">${motivo}</span>`;
+      celda.innerHTML += `<span class="etiqueta-festivo" title="${motivoFestivo}">${movil ? "FES" : motivoFestivo}</span>`;
     }
 
-    // Tareas y exámenes
+    // Tareas y exámenes: en móvil "EN" / "EX", en PC "Entrega" / "Examen"
     const eventosDia = datos.eventos.filter(e => e.fecha === fechaISO);
     eventosDia.forEach(ev => {
       const asig = datos.asignaturas.find(a => a.id === ev.asignaturaId);
@@ -324,7 +343,12 @@ function renderizarCalendario() {
       badge.className = "etiqueta-evento";
       badge.style.backgroundColor = colorFondo;
       badge.style.color = obtenerColorTextoContraste(colorFondo);
-      badge.textContent = ev.tipo === "examen" ? "Examen" : "Entrega";
+
+      if (movil) {
+        badge.textContent = ev.tipo === "examen" ? "EX" : "EN";
+      } else {
+        badge.textContent = ev.tipo === "examen" ? "Examen" : "Entrega";
+      }
       badge.title = `${asig ? asig.nombre : "General"} - ${ev.titulo}`;
       
       badge.onclick = (e) => {
@@ -338,16 +362,16 @@ function renderizarCalendario() {
       celda.appendChild(badge);
     });
 
-    // Clic en el día
+    // Clic en el día: si hay eventos o festivo en móvil abre detalle, si no abre creación
     celda.onclick = () => {
-      if (eventosDia.length > 0) {
+      if (eventosDia.length > 0 || (modoSoloLectura && motivoFestivo)) {
         abrirDetalleDia(fechaISO);
       } else if (!modoSoloLectura) {
         abrirModal("entrega", fechaISO);
       }
     };
 
-    if (modoSoloLectura && eventosDia.length === 0) {
+    if (modoSoloLectura && eventosDia.length === 0 && !motivoFestivo) {
       celda.style.cursor = "default";
     }
 
@@ -466,6 +490,15 @@ function renderizarLeyendaYConfig() {
     li.appendChild(btnDel);
     configSemanas.appendChild(li);
   });
+
+  // Guía de abreviaturas en la leyenda (EN, EX, FES)
+  leyenda.innerHTML += `
+    <li class="leyenda-abreviaturas">
+      <span class="badge-abrev"><strong>EN</strong> Entrega</span>
+      <span class="badge-abrev"><strong>EX</strong> Examen</span>
+      <span class="badge-abrev fes"><strong>FES</strong> Festivo</span>
+    </li>
+  `;
 }
 
 // --- MODALES (AÑADIR, EDITAR, ELIMINAR Y MENÚ DEL DÍA) ---
@@ -502,7 +535,9 @@ function abrirModalEditar(id) {
 
 function abrirDetalleDia(fechaISO) {
   const eventosDia = datos.eventos.filter(e => e.fecha === fechaISO);
-  if (eventosDia.length === 0) return;
+  const motivoFestivo = obtenerInfoFestivoDia(fechaISO);
+
+  if (eventosDia.length === 0 && !motivoFestivo) return;
 
   fechaDetalleActual = fechaISO;
 
@@ -519,6 +554,11 @@ function abrirDetalleDia(fechaISO) {
 
   const contenedor = document.getElementById("detalle-lista-eventos");
   contenedor.innerHTML = "";
+
+  // Si ese día es festivo o vacaciones, lo muestra también con su nombre completo arriba
+  if (motivoFestivo) {
+    contenedor.innerHTML += `<div class="aviso-festivo-modal">Día no lectivo / Festivo: ${motivoFestivo}</div>`;
+  }
 
   eventosDia.forEach(ev => {
     const asig = datos.asignaturas.find(a => a.id === ev.asignaturaId);

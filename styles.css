@@ -1,8 +1,8 @@
 :root {
-  --bg-body: #e9edf2;         /* Fondo general gris suave */
-  --bg-card: #f5f7fa;         /* Tarjetas y calendario en blanco roto / gris muy claro */
-  --bg-topbar: #eef4fc;       /* Azul muy ligero casi blanco para el header */
-  --bg-control: #e2e8f0;      /* Fondo sutil para inputs y botones secundarios */
+  --bg-body: #e9edf2;
+  --bg-card: #f5f7fa;
+  --bg-topbar: #eef4fc;
+  --bg-control: #e2e8f0;
   --text-main: #1e293b;
   --text-muted: #526071;
   --border-color: #cbd5e1;
@@ -38,12 +38,12 @@ body {
 
 .oculto { display: none !important; }
 
-/* Barra superior en 3 columnas con azul muy ligero en modo claro */
+/* Barra superior en 3 columnas (PC) */
 .topbar {
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  grid-template-columns: auto 1fr auto;
   align-items: center;
-  padding: 12px 20px;
+  padding: 10px 16px;
   background: var(--bg-topbar);
   border-bottom: 1px solid var(--border-color);
   gap: 12px;
@@ -68,16 +68,67 @@ body {
   justify-content: flex-end;
 }
 
-@media (max-width: 920px) {
+/* Login alineado en una línea en PC sin salto de botón */
+.login-box {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.login-form-grid input {
+  width: 135px;
+  min-width: 0;
+}
+
+.login-form-grid button {
+  white-space: nowrap;
+}
+
+/* Responsive móvil para el Header y Login */
+@media (max-width: 960px) {
   .topbar {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
+    padding: 10px 12px;
+    gap: 10px;
   }
-  .topbar-center { order: 3; width: 100%; justify-content: center; padding-top: 4px; }
+  .topbar-left { order: 1; }
+  .topbar-right { order: 2; flex: 1; justify-content: flex-end; }
+  .topbar-center {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+    padding-top: 6px;
+    border-top: 1px solid var(--border-color);
+  }
 }
 
-.login-box { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+@media (max-width: 600px) {
+  .topbar-right {
+    width: 100%;
+    flex: none;
+    order: 3;
+  }
+  .topbar-center {
+    order: 2;
+    width: auto;
+    border-top: none;
+    padding-top: 0;
+  }
+  /* Cuadrícula 2x2 limpia en móvil para login: arriba 2 inputs, abajo 2 botones */
+  .login-form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+    gap: 6px;
+  }
+  .login-form-grid input,
+  .login-form-grid button {
+    width: 100%;
+  }
+}
 
 input, select, button, textarea {
   padding: 6px 10px;
@@ -85,7 +136,7 @@ input, select, button, textarea {
   border-radius: 6px;
   background: var(--bg-control);
   color: var(--text-main);
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   font-family: inherit;
 }
 
@@ -103,8 +154,8 @@ button:hover { opacity: 0.88; }
 }
 
 .tab-btn.active, .btn-primario { background: var(--accent); color: white; border-color: var(--accent); }
-.badge-usuario { font-weight: bold; color: var(--accent); margin-right: 4px; }
-.badge-readonly { font-weight: 600; color: var(--text-muted); background: var(--bg-body); padding: 4px 10px; border-radius: 6px; border: 1px solid var(--border-color); }
+.badge-usuario { font-weight: bold; color: var(--accent); margin-right: 4px; font-size: 0.9rem; }
+.badge-readonly { font-weight: 600; color: var(--text-muted); background: var(--bg-control); padding: 4px 8px; border-radius: 6px; border: 1px solid var(--border-color); font-size: 0.85rem; }
 
 /* Botón WhatsApp con icono SVG */
 .btn-whatsapp {
@@ -120,7 +171,7 @@ button:hover { opacity: 0.88; }
 .btn-whatsapp svg { flex-shrink: 0; }
 
 /* Vistas */
-.vista { display: none; padding: 20px; max-width: 1350px; margin: 0 auto; }
+.vista { display: none; padding: 16px; max-width: 1350px; margin: 0 auto; }
 .vista.active { display: block; }
 
 .layout-principal {
@@ -128,14 +179,17 @@ button:hover { opacity: 0.88; }
   grid-template-columns: minmax(0, 1fr) 320px;
   gap: 20px;
 }
-@media (max-width: 880px) { .layout-principal { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 880px) {
+  .vista { padding: 10px; }
+  .layout-principal { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+}
 
 /* Calendario con columnas rígidas minmax(0, 1fr) */
 .calendario-contenedor {
   background: var(--bg-card);
   border: 1px solid var(--border-color);
   border-radius: 8px;
-  padding: 16px;
+  padding: 14px;
   min-width: 0;
 }
 
@@ -143,7 +197,7 @@ button:hover { opacity: 0.88; }
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 14px;
+  margin-bottom: 12px;
   flex-wrap: wrap;
   gap: 8px;
 }
@@ -162,9 +216,9 @@ button:hover { opacity: 0.88; }
 }
 
 .celda-dia {
-  min-height: 100px;
+  min-height: 98px;
   border: 1px solid var(--border-color);
-  padding: 5px;
+  padding: 4px;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -173,7 +227,7 @@ button:hover { opacity: 0.88; }
   min-width: 0;
   overflow: hidden;
 }
-.celda-dia:hover { background-color: rgba(59, 130, 246, 0.05); }
+.celda-dia:hover { background-color: rgba(59, 130, 246, 0.06); }
 .celda-dia.otro-mes { opacity: 0.35; cursor: default; background: transparent; }
 .celda-dia.semana-examen { background-color: var(--exam-week-bg); }
 .celda-dia.dia-festivo { background-color: var(--festivo-bg); }
@@ -186,18 +240,44 @@ button:hover { opacity: 0.88; }
   border-radius: 999px;
 }
 
-.etiqueta-festivo { font-size: 0.72rem; color: var(--festivo-text); font-weight: 600; line-height: 1.2; }
-.etiqueta-hito { font-size: 0.72rem; color: var(--hito-curso-text); font-weight: 600; line-height: 1.2; }
+.etiqueta-festivo { font-size: 0.72rem; color: var(--festivo-text); font-weight: 700; line-height: 1.2; }
+.etiqueta-hito { font-size: 0.72rem; color: var(--hito-curso-text); font-weight: 700; line-height: 1.2; }
 
 .etiqueta-evento {
   font-size: 0.75rem;
-  font-weight: 600;
-  padding: 3px 6px;
+  font-weight: 700;
+  padding: 3px 4px;
   border-radius: 4px;
   text-align: center;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* Ajustes compactos de celdas en móvil */
+@media (max-width: 600px) {
+  .calendario-contenedor { padding: 8px; }
+  .celda-dia {
+    min-height: 74px;
+    padding: 3px 2px;
+    gap: 3px;
+    align-items: center;
+  }
+  .num-dia { font-size: 0.78rem; align-self: flex-start; padding-left: 2px; }
+  .etiqueta-evento {
+    width: 100%;
+    font-size: 0.7rem;
+    padding: 2px 1px;
+    letter-spacing: 0.2px;
+  }
+  .etiqueta-festivo {
+    font-size: 0.68rem;
+    text-align: center;
+    background: rgba(220, 38, 38, 0.14);
+    padding: 1px 4px;
+    border-radius: 3px;
+    width: 100%;
+  }
 }
 
 /* Panel Lateral */
@@ -218,7 +298,7 @@ button:hover { opacity: 0.88; }
 .color-dot { width: 14px; height: 14px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
 .texto-ayuda { font-size: 0.84rem; color: var(--text-muted); margin-top: 4px; }
 
-/* Muestra de Semana de Exámenes en la Leyenda */
+/* Muestra de Semana de Exámenes y Abreviaturas en la Leyenda */
 .item-leyenda-examen {
   display: flex;
   align-items: center;
@@ -239,6 +319,29 @@ button:hover { opacity: 0.88; }
   flex-shrink: 0;
 }
 .leyenda-fechas { font-size: 0.8rem; color: var(--text-muted); font-weight: 500; }
+
+.leyenda-abreviaturas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 8px;
+  margin-top: 4px;
+  border-top: 1px dashed var(--border-color);
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.badge-abrev {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--bg-control);
+  border: 1px solid var(--border-color);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+.badge-abrev strong { color: var(--text-main); }
+.badge-abrev.fes strong { color: var(--festivo-text); }
 
 /* Círculo de color real dentro de Próximos 7 días */
 .mini-dot {
@@ -262,7 +365,7 @@ button:hover { opacity: 0.88; }
 }
 .modal-contenido {
   background: var(--bg-card); padding: 20px; border-radius: 8px;
-  width: 90%; max-width: 420px; border: 1px solid var(--border-color);
+  width: 92%; max-width: 420px; border: 1px solid var(--border-color);
 }
 .modal-contenido form { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
 .modal-contenido label { display: flex; flex-direction: column; gap: 4px; font-size: 0.9rem; font-weight: 500; }
@@ -370,5 +473,14 @@ button:hover { opacity: 0.88; }
   padding: 5px 10px;
   background: var(--bg-card);
   border: 1px solid var(--border-color);
+  font-weight: 600;
+}
+.aviso-festivo-modal {
+  background: var(--festivo-bg);
+  color: var(--festivo-text);
+  border: 1px solid rgba(220, 38, 38, 0.3);
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 0.88rem;
   font-weight: 600;
 }

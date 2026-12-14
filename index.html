@@ -21,9 +21,9 @@
 
     <div class="topbar-right">
       <!-- Formulario de Login / Registro (Delegados) -->
-      <div class="login-box" id="auth-box">
-        <input type="text" id="input-usuario" placeholder="Ej. 4esoB_cervantes" autocomplete="username">
-        <input type="password" id="input-password" placeholder="Contraseña (mín. 6)" autocomplete="current-password">
+      <div class="login-box login-form-grid" id="auth-box">
+        <input type="text" id="input-usuario" placeholder="Usuario clase" autocomplete="username">
+        <input type="password" id="input-password" placeholder="Contraseña (6+)" autocomplete="current-password">
         <button id="btn-login">Entrar</button>
         <button id="btn-registro">Crear clase</button>
       </div>
@@ -37,7 +37,7 @@
 
       <!-- Aviso cuando un alumno entra por el enlace compartido -->
       <div class="login-box oculto" id="readonly-box">
-        <span class="badge-readonly">Modo lectura</span>
+        <span class="badge-readonly">👁️ Modo lectura</span>
         <button id="btn-salir-lectura">Soy delegado</button>
       </div>
     </div>
