@@ -53,7 +53,6 @@ const ICONO_SOL = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" s
 
 const ICONO_LUNA = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg>`;
 
-// Detectar si estamos en pantalla móvil
 function esPantallaMovil() {
   return window.innerWidth <= 600;
 }
@@ -132,7 +131,6 @@ document.addEventListener("DOMContentLoaded", async () => {
   inicializarTema();
   configurarEventosUI();
 
-  // Re-renderizar si el usuario gira el móvil o cambia tamaño de ventana
   window.addEventListener("resize", () => {
     renderizarCalendario();
   });
@@ -156,7 +154,7 @@ async function activarModoSoloLectura(uidClase) {
   document.getElementById("readonly-box").classList.remove("oculto");
   document.getElementById("tab-config-btn").classList.add("oculto");
   document.getElementById("acciones-delegado").classList.add("oculto");
-  document.getElementById("btn-copiar-wa").classList.add("oculto"); // Ocultar WhatsApp en modo lectura
+  document.getElementById("btn-copiar-wa").classList.add("oculto");
   document.getElementById("texto-ayuda-clic").textContent = "👀 Haz clic en un día para ver los detalles";
 
   const docSnap = await getDoc(doc(db, "calendarios", uidClase));
@@ -201,12 +199,14 @@ onAuthStateChanged(auth, async (user) => {
 
   const authBox = document.getElementById("auth-box");
   const loggedBox = document.getElementById("user-logged-box");
+  const tabConfigBtn = document.getElementById("tab-config-btn");
 
   if (user) {
     uidActual = user.uid;
     nombreUsuarioActual = user.email.split("@")[0];
     authBox.classList.add("oculto");
     loggedBox.classList.remove("oculto");
+    tabConfigBtn.classList.remove("oculto");
     document.getElementById("usuario-actual").textContent = `@${nombreUsuarioActual}`;
 
     const docSnap = await getDoc(doc(db, "calendarios", uidActual));
@@ -226,6 +226,14 @@ onAuthStateChanged(auth, async (user) => {
     nombreUsuarioActual = "";
     authBox.classList.remove("oculto");
     loggedBox.classList.add("oculto");
+    tabConfigBtn.classList.add("oculto");
+
+    // Asegurar que vuelva a la pestaña Calendario si cerró sesión desde Configuración
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".vista").forEach(v => v.classList.remove("active"));
+    document.querySelector('.tab-btn[data-tab="calendario"]').classList.add("active");
+    document.getElementById("vista-calendario").classList.add("active");
+
     datos = { asignaturas: [], eventos: [], semanasExamenes: [], comunidad: "madrid", etapa: "eso_bach", municipio: "" };
     renderizarTodo();
   }
@@ -362,7 +370,6 @@ function renderizarCalendario() {
       celda.appendChild(badge);
     });
 
-    // Clic en el día: si hay eventos o festivo en móvil abre detalle, si no abre creación
     celda.onclick = () => {
       if (eventosDia.length > 0 || (modoSoloLectura && motivoFestivo)) {
         abrirDetalleDia(fechaISO);
@@ -555,7 +562,6 @@ function abrirDetalleDia(fechaISO) {
   const contenedor = document.getElementById("detalle-lista-eventos");
   contenedor.innerHTML = "";
 
-  // Si ese día es festivo o vacaciones, lo muestra también con su nombre completo arriba
   if (motivoFestivo) {
     contenedor.innerHTML += `<div class="aviso-festivo-modal">Día no lectivo / Festivo: ${motivoFestivo}</div>`;
   }

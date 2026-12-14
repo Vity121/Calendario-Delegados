@@ -41,7 +41,7 @@ body {
 /* Barra superior en 3 columnas (PC) */
 .topbar {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
   padding: 10px 16px;
   background: var(--bg-topbar);
@@ -66,27 +66,30 @@ body {
   display: flex;
   align-items: center;
   justify-content: flex-end;
+  min-width: 0;
 }
 
-/* Login alineado en una línea en PC sin salto de botón */
+/* Login alineado en una única línea horizontal en PC */
 .login-box {
   display: flex;
+  flex-wrap: nowrap;
   gap: 6px;
   align-items: center;
   justify-content: flex-end;
 }
 
 .login-form-grid input {
-  width: 135px;
-  min-width: 0;
+  width: 125px;
+  min-width: 90px;
 }
 
 .login-form-grid button {
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
 /* Responsive móvil para el Header y Login */
-@media (max-width: 960px) {
+@media (max-width: 1080px) {
   .topbar {
     display: flex;
     flex-wrap: wrap;
