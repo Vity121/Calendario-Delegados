@@ -1,0 +1,374 @@
+:root {
+  --bg-body: #e9edf2;         /* Fondo general gris suave */
+  --bg-card: #f5f7fa;         /* Tarjetas y calendario en blanco roto / gris muy claro */
+  --bg-topbar: #eef4fc;       /* Azul muy ligero casi blanco para el header */
+  --bg-control: #e2e8f0;      /* Fondo sutil para inputs y botones secundarios */
+  --text-main: #1e293b;
+  --text-muted: #526071;
+  --border-color: #cbd5e1;
+  --accent: #2563eb;
+  --exam-week-bg: rgba(245, 158, 11, 0.24);
+  --festivo-bg: rgba(239, 68, 68, 0.14);
+  --festivo-text: #dc2626;
+  --hito-curso-text: #059669;
+}
+
+body.dark-mode {
+  --bg-body: #0f172a;
+  --bg-card: #1e293b;
+  --bg-topbar: #1e293b;
+  --bg-control: #0f172a;
+  --text-main: #f1f5f9;
+  --text-muted: #94a3b8;
+  --border-color: #334155;
+  --accent: #3b82f6;
+  --exam-week-bg: rgba(245, 158, 11, 0.28);
+  --festivo-bg: rgba(239, 68, 68, 0.20);
+  --festivo-text: #f87171;
+  --hito-curso-text: #34d399;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+
+body {
+  background-color: var(--bg-body);
+  color: var(--text-main);
+  transition: background 0.2s, color 0.2s;
+}
+
+.oculto { display: none !important; }
+
+/* Barra superior en 3 columnas con azul muy ligero en modo claro */
+.topbar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 12px 20px;
+  background: var(--bg-topbar);
+  border-bottom: 1px solid var(--border-color);
+  gap: 12px;
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.topbar-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+@media (max-width: 920px) {
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  .topbar-center { order: 3; width: 100%; justify-content: center; padding-top: 4px; }
+}
+
+.login-box { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+
+input, select, button, textarea {
+  padding: 6px 10px;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  background: var(--bg-control);
+  color: var(--text-main);
+  font-size: 0.9rem;
+  font-family: inherit;
+}
+
+textarea { resize: vertical; }
+
+button { cursor: pointer; font-weight: 500; }
+button:hover { opacity: 0.88; }
+
+.btn-icono {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px;
+  color: var(--text-main);
+}
+
+.tab-btn.active, .btn-primario { background: var(--accent); color: white; border-color: var(--accent); }
+.badge-usuario { font-weight: bold; color: var(--accent); margin-right: 4px; }
+.badge-readonly { font-weight: 600; color: var(--text-muted); background: var(--bg-body); padding: 4px 10px; border-radius: 6px; border: 1px solid var(--border-color); }
+
+/* Botón WhatsApp con icono SVG */
+.btn-whatsapp {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background-color: #25D366;
+  color: #ffffff;
+  border: none;
+  font-weight: 600;
+  padding: 6px 10px;
+}
+.btn-whatsapp svg { flex-shrink: 0; }
+
+/* Vistas */
+.vista { display: none; padding: 20px; max-width: 1350px; margin: 0 auto; }
+.vista.active { display: block; }
+
+.layout-principal {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 20px;
+}
+@media (max-width: 880px) { .layout-principal { grid-template-columns: minmax(0, 1fr); } }
+
+/* Calendario con columnas rígidas minmax(0, 1fr) */
+.calendario-contenedor {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 16px;
+  min-width: 0;
+}
+
+.calendario-controles {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.nav-mes { display: flex; gap: 6px; }
+.ayuda-clic { font-size: 0.8rem; color: var(--text-muted); }
+
+.dias-semana, .grid-calendario {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.dias-semana div {
+  text-align: center;
+  font-weight: bold;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.celda-dia {
+  min-height: 100px;
+  border: 1px solid var(--border-color);
+  padding: 5px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  cursor: pointer;
+  transition: background 0.15s;
+  min-width: 0;
+  overflow: hidden;
+}
+.celda-dia:hover { background-color: rgba(59, 130, 246, 0.05); }
+.celda-dia.otro-mes { opacity: 0.35; cursor: default; background: transparent; }
+.celda-dia.semana-examen { background-color: var(--exam-week-bg); }
+.celda-dia.dia-festivo { background-color: var(--festivo-bg); }
+
+.num-dia { font-size: 0.85rem; font-weight: bold; width: fit-content; }
+.celda-dia.dia-hoy .num-dia {
+  background-color: var(--accent);
+  color: white;
+  padding: 2px 6px;
+  border-radius: 999px;
+}
+
+.etiqueta-festivo { font-size: 0.72rem; color: var(--festivo-text); font-weight: 600; line-height: 1.2; }
+.etiqueta-hito { font-size: 0.72rem; color: var(--hito-curso-text); font-weight: 600; line-height: 1.2; }
+
+.etiqueta-evento {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 3px 6px;
+  border-radius: 4px;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Panel Lateral */
+.panel-lateral { display: flex; flex-direction: column; gap: 16px; }
+.acciones-rapidas { display: flex; flex-direction: column; gap: 8px; }
+.btn-accion { padding: 10px; background: var(--accent); color: white; border: none; font-size: 0.95rem; font-weight: 600; }
+
+.caja-lateral, .caja-config {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 15px;
+}
+.caja-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.lista-eventos, .lista-leyenda, .lista-config { list-style: none; display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.lista-eventos li { font-size: 0.88rem; line-height: 1.35; word-break: break-word; }
+.item-leyenda { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; }
+.color-dot { width: 14px; height: 14px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+.texto-ayuda { font-size: 0.84rem; color: var(--text-muted); margin-top: 4px; }
+
+/* Muestra de Semana de Exámenes en la Leyenda */
+.item-leyenda-examen {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.88rem;
+  padding-top: 6px;
+  border-top: 1px dashed var(--border-color);
+}
+.leyenda-izq { display: flex; align-items: center; gap: 8px; }
+.exam-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  background-color: var(--exam-week-bg);
+  border: 1px solid rgba(245, 158, 11, 0.7);
+  display: inline-block;
+  flex-shrink: 0;
+}
+.leyenda-fechas { font-size: 0.8rem; color: var(--text-muted); font-weight: 500; }
+
+/* Círculo de color real dentro de Próximos 7 días */
+.mini-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: 4px;
+}
+
+/* Configuración y Modales */
+.config-contenedor { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+.config-columna { display: flex; flex-direction: column; gap: 12px; margin-top: 10px; }
+.config-columna label { display: flex; flex-direction: column; gap: 4px; font-size: 0.9rem; font-weight: 500; }
+.form-inline { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; align-items: center; }
+
+.modal {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.55);
+  display: flex; justify-content: center; align-items: center; z-index: 50;
+}
+.modal-contenido {
+  background: var(--bg-card); padding: 20px; border-radius: 8px;
+  width: 90%; max-width: 420px; border: 1px solid var(--border-color);
+}
+.modal-contenido form { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
+.modal-contenido label { display: flex; flex-direction: column; gap: 4px; font-size: 0.9rem; font-weight: 500; }
+.modal-botones { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+
+.modal-botones-split {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+.modal-botones-derecha { display: flex; gap: 8px; margin-left: auto; }
+
+.btn-peligro {
+  background-color: #dc2626;
+  color: #ffffff;
+  border: none;
+  font-weight: 600;
+}
+.btn-peligro:hover { background-color: #b91c1c; }
+
+/* Modal detalle del día */
+.modal-detalle { max-width: 480px; }
+.modal-detalle-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 10px;
+}
+.btn-cerrar-x {
+  background: transparent;
+  border: none;
+  font-size: 1.1rem;
+  padding: 4px 8px;
+  color: var(--text-muted);
+}
+.detalle-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 14px 0;
+  max-height: 60vh;
+  overflow-y: auto;
+}
+.tarjeta-detalle-evento {
+  background: var(--bg-body);
+  border: 1px solid var(--border-color);
+  border-left-width: 5px;
+  border-radius: 6px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.tarjeta-detalle-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.tarjeta-detalle-asig {
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+.tarjeta-detalle-tipo {
+  font-size: 0.75rem;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  font-weight: 600;
+}
+.tarjeta-detalle-titulo { font-size: 1rem; font-weight: 700; }
+.tarjeta-detalle-desc {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  white-space: pre-line;
+  line-height: 1.4;
+}
+.tarjeta-detalle-acciones {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+  flex-wrap: wrap;
+}
+.btn-aula-virtual {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--accent);
+  color: #ffffff;
+  text-decoration: none;
+  font-size: 0.84rem;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 6px;
+}
+.btn-aula-virtual:hover { opacity: 0.9; }
+.btn-editar-evento {
+  font-size: 0.82rem;
+  padding: 5px 10px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  font-weight: 600;
+}

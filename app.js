@@ -1,0 +1,710 @@
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+import { 
+  getAuth, 
+  createUserWithEmailAndPassword, 
+  signInWithEmailAndPassword, 
+  signOut, 
+  onAuthStateChanged 
+} from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+
+// =========================================================================
+// 1. CONFIGURACIÓN DE FIREBASE
+// =========================================================================
+const firebaseConfig = {
+  apiKey: "AIzaSyCtv4v_ffVAoOnEbcm8YBms8Mul8Rai7Ro",
+  authDomain: "calendario-delegados.firebaseapp.com",
+  projectId: "calendario-delegados",
+  storageBucket: "calendario-delegados.firebasestorage.app",
+  messagingSenderId: "972993682186",
+  appId: "1:972993682186:web:6c8067fef40b45799378f3"
+};
+// =========================================================================
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const auth = getAuth(app);
+
+let uidActual = null;
+let nombreUsuarioActual = "";
+let modoSoloLectura = false;
+let fechaVisualizada = new Date();
+let eventoEditandoId = null;
+let fechaDetalleActual = "";
+
+let datos = {
+  asignaturas: [],
+  eventos: [],
+  semanasExamenes: [],
+  comunidad: "madrid",
+  etapa: "eso_bach",
+  municipio: ""
+};
+
+let calendarioEscolar = {
+  etapas: {},
+  festivosComunes: [],
+  vacaciones: [],
+  municipios: {}
+};
+
+// Iconos SVG para Sol y Luna
+const ICONO_SOL = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg>`;
+
+const ICONO_LUNA = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg>`;
+
+// --- GESTIÓN DEL TEMA SEGÚN SISTEMA ---
+function inicializarTema() {
+  const prefiereOscuro = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  aplicarTema(prefiereOscuro);
+
+  if (window.matchMedia) {
+    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", (e) => {
+      aplicarTema(e.matches);
+    });
+  }
+}
+
+function aplicarTema(esOscuro) {
+  const btnTema = document.getElementById("btn-tema");
+  if (esOscuro) {
+    document.body.classList.add("dark-mode");
+    btnTema.innerHTML = ICONO_LUNA;
+    btnTema.title = "Modo oscuro activo (clic para cambiar a claro)";
+  } else {
+    document.body.classList.remove("dark-mode");
+    btnTema.innerHTML = ICONO_SOL;
+    btnTema.title = "Modo claro activo (clic para cambiar a oscuro)";
+  }
+}
+
+// --- UTILIDADES DE COLOR ---
+function obtenerColorTextoContraste(hexColor) {
+  if (!hexColor) return "#ffffff";
+  const hex = hexColor.replace("#", "");
+  const r = parseInt(hex.substring(0, 2), 16);
+  const g = parseInt(hex.substring(2, 4), 16);
+  const b = parseInt(hex.substring(4, 6), 16);
+  const luminosidad = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  return luminosidad > 0.6 ? "#0f172a" : "#ffffff";
+}
+
+function obtenerEmojiColorCercano(hexColor) {
+  const paletaEmojis = [
+    { emoji: "🔴", r: 239, g: 68, b: 68 },
+    { emoji: "🟠", r: 249, g: 115, b: 22 },
+    { emoji: "🟡", r: 234, g: 179, b: 8 },
+    { emoji: "🟢", r: 34, g: 197, b: 94 },
+    { emoji: "🔵", r: 59, g: 130, b: 246 },
+    { emoji: "🟣", r: 168, g: 85, b: 247 },
+    { emoji: "🟤", r: 146, g: 64, b: 14 },
+    { emoji: "⚫", r: 30, g: 41, b: 59 },
+    { emoji: "⚪", r: 241, g: 245, b: 249 }
+  ];
+
+  if (!hexColor) return "⚪";
+  const hex = hexColor.replace("#", "");
+  const r = parseInt(hex.substring(0, 2), 16);
+  const g = parseInt(hex.substring(2, 4), 16);
+  const b = parseInt(hex.substring(4, 6), 16);
+
+  let mejorEmoji = "⚪";
+  let menorDistancia = Infinity;
+
+  paletaEmojis.forEach(item => {
+    const distancia = Math.pow(r - item.r, 2) + Math.pow(g - item.g, 2) + Math.pow(b - item.b, 2);
+    if (distancia < menorDistancia) {
+      menorDistancia = distancia;
+      mejorEmoji = item.emoji;
+    }
+  });
+
+  return mejorEmoji;
+}
+
+// --- INICIALIZACIÓN ---
+document.addEventListener("DOMContentLoaded", async () => {
+  inicializarTema();
+  configurarEventosUI();
+
+  const params = new URLSearchParams(window.location.search);
+  const claseCompartidaUID = params.get("clase");
+
+  if (claseCompartidaUID) {
+    activarModoSoloLectura(claseCompartidaUID);
+  } else {
+    await cargarCalendarioComunidad(datos.comunidad);
+    renderizarTodo();
+  }
+});
+
+// --- MODO SOLO LECTURA PARA COMPAÑEROS DE CLASE ---
+async function activarModoSoloLectura(uidClase) {
+  modoSoloLectura = true;
+  document.getElementById("auth-box").classList.add("oculto");
+  document.getElementById("user-logged-box").classList.add("oculto");
+  document.getElementById("readonly-box").classList.remove("oculto");
+  document.getElementById("tab-config-btn").classList.add("oculto");
+  document.getElementById("acciones-delegado").classList.add("oculto");
+  document.getElementById("texto-ayuda-clic").textContent = "👀 Haz clic en un día con eventos para ver los detalles";
+
+  const docSnap = await getDoc(doc(db, "calendarios", uidClase));
+  if (docSnap.exists()) {
+    datos = { asignaturas: [], eventos: [], semanasExamenes: [], comunidad: "madrid", etapa: "eso_bach", municipio: "", ...docSnap.data() };
+    await cargarCalendarioComunidad(datos.comunidad);
+    renderizarTodo();
+  } else {
+    alert("El enlace de clase no existe o ha sido eliminado.");
+  }
+}
+
+// --- CARGAR JSON DE LA COMUNIDAD AUTÓNOMA ---
+async function cargarCalendarioComunidad(comunidad) {
+  try {
+    const res = await fetch(`calendarios/${comunidad}.json`);
+    if (!res.ok) return;
+    calendarioEscolar = await res.json();
+
+    const selectMun = document.getElementById("select-municipio");
+    selectMun.innerHTML = `<option value="">Solo festivos generales de la Comunidad</option>`;
+    Object.keys(calendarioEscolar.municipios || {}).forEach(mun => {
+      const opt = document.createElement("option");
+      opt.value = mun;
+      opt.textContent = mun;
+      selectMun.appendChild(opt);
+    });
+    selectMun.value = datos.municipio || "";
+  } catch (e) {
+    console.log("Calendario regional pendiente de cargar.");
+  }
+}
+
+// --- AUTENTICACIÓN DELEGADOS ---
+function formatearEmailFicticio(usuario) {
+  const limpio = usuario.trim().toLowerCase().replace(/[^a-z0-9._-]/g, "");
+  return `${limpio}@delegados.app`;
+}
+
+onAuthStateChanged(auth, async (user) => {
+  if (modoSoloLectura) return;
+
+  const authBox = document.getElementById("auth-box");
+  const loggedBox = document.getElementById("user-logged-box");
+
+  if (user) {
+    uidActual = user.uid;
+    nombreUsuarioActual = user.email.split("@")[0];
+    authBox.classList.add("oculto");
+    loggedBox.classList.remove("oculto");
+    document.getElementById("usuario-actual").textContent = `@${nombreUsuarioActual}`;
+
+    const docSnap = await getDoc(doc(db, "calendarios", uidActual));
+    if (docSnap.exists()) {
+      datos = { asignaturas: [], eventos: [], semanasExamenes: [], comunidad: "madrid", etapa: "eso_bach", municipio: "", ...docSnap.data() };
+    } else {
+      datos = { asignaturas: [], eventos: [], semanasExamenes: [], comunidad: "madrid", etapa: "eso_bach", municipio: "" };
+      await guardarEnNube();
+    }
+
+    document.getElementById("select-comunidad").value = datos.comunidad;
+    document.getElementById("select-etapa").value = datos.etapa;
+    await cargarCalendarioComunidad(datos.comunidad);
+    renderizarTodo();
+  } else {
+    uidActual = null;
+    nombreUsuarioActual = "";
+    authBox.classList.remove("oculto");
+    loggedBox.classList.add("oculto");
+    datos = { asignaturas: [], eventos: [], semanasExamenes: [], comunidad: "madrid", etapa: "eso_bach", municipio: "" };
+    renderizarTodo();
+  }
+});
+
+async function registrarUsuario() {
+  const user = document.getElementById("input-usuario").value;
+  const pass = document.getElementById("input-password").value;
+  if (user.trim().length < 3) return alert("El nombre de clase debe tener al menos 3 caracteres.");
+  if (pass.length < 6) return alert("La contraseña debe tener al menos 6 caracteres.");
+
+  try {
+    await createUserWithEmailAndPassword(auth, formatearEmailFicticio(user), pass);
+  } catch (error) {
+    alert(error.code === "auth/email-already-in-use" ? "Ese nombre de clase ya está cogido." : "Error: " + error.message);
+  }
+}
+
+async function iniciarSesion() {
+  const user = document.getElementById("input-usuario").value;
+  const pass = document.getElementById("input-password").value;
+  if (!user || !pass) return alert("Introduce usuario y contraseña.");
+
+  try {
+    await signInWithEmailAndPassword(auth, formatearEmailFicticio(user), pass);
+  } catch (error) {
+    alert("Usuario o contraseña incorrectos.");
+  }
+}
+
+async function guardarEnNube() {
+  if (modoSoloLectura || !uidActual) {
+    if (!modoSoloLectura) alert("Inicia sesión o crea una clase arriba para guardar cambios.");
+    return;
+  }
+  await setDoc(doc(db, "calendarios", uidActual), datos);
+}
+
+// --- RENDERIZADO DEL CALENDARIO ---
+function renderizarTodo() {
+  renderizarCalendario();
+  renderizarProximos7Dias();
+  renderizarLeyendaYConfig();
+}
+
+function renderizarCalendario() {
+  const grid = document.getElementById("grid-calendario");
+  grid.innerHTML = "";
+
+  const year = fechaVisualizada.getFullYear();
+  const month = fechaVisualizada.getMonth();
+  const hoyISO = new Date().toISOString().split("T")[0];
+
+  const nombresMeses = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+  document.getElementById("mes-titulo").textContent = `${nombresMeses[month]} ${year}`;
+
+  let diaSemanaInicio = new Date(year, month, 1).getDay() - 1;
+  if (diaSemanaInicio === -1) diaSemanaInicio = 6;
+
+  const diasEnMes = new Date(year, month + 1, 0).getDate();
+
+  for (let i = 0; i < diaSemanaInicio; i++) {
+    const celdaVacia = document.createElement("div");
+    celdaVacia.className = "celda-dia otro-mes";
+    grid.appendChild(celdaVacia);
+  }
+
+  const festivosMun = (datos.municipio && calendarioEscolar.municipios?.[datos.municipio]) || [];
+  const todosFestivos = [...(calendarioEscolar.festivosComunes || []), ...festivosMun];
+  const infoEtapa = calendarioEscolar.etapas?.[datos.etapa] || {};
+
+  for (let dia = 1; dia <= diasEnMes; dia++) {
+    const fechaISO = `${year}-${String(month + 1).padStart(2, "0")}-${String(dia).padStart(2, "0")}`;
+    const celda = document.createElement("div");
+    celda.className = "celda-dia";
+
+    if (fechaISO === hoyISO) celda.classList.add("dia-hoy");
+    if (datos.semanasExamenes.some(s => fechaISO >= s.inicio && fechaISO <= s.fin)) {
+      celda.classList.add("semana-examen");
+    }
+
+    celda.innerHTML = `<span class="num-dia">${dia}</span>`;
+
+    // Hitos de inicio / fin de curso según etapa
+    if (fechaISO === infoEtapa.inicioCurso) {
+      celda.innerHTML += `<span class="etiqueta-hito">Inicio de curso</span>`;
+    } else if (fechaISO === infoEtapa.finCurso) {
+      celda.innerHTML += `<span class="etiqueta-hito">Fin de curso</span>`;
+    }
+
+    // Festivos y vacaciones
+    const festivo = todosFestivos.find(f => f.fecha === fechaISO);
+    const vacacion = (calendarioEscolar.vacaciones || []).find(r => fechaISO >= r.inicio && fechaISO <= r.fin);
+
+    if (festivo || vacacion) {
+      celda.classList.add("dia-festivo");
+      const motivo = festivo ? festivo.motivo : vacacion.motivo;
+      celda.innerHTML += `<span class="etiqueta-festivo">${motivo}</span>`;
+    }
+
+    // Tareas y exámenes
+    const eventosDia = datos.eventos.filter(e => e.fecha === fechaISO);
+    eventosDia.forEach(ev => {
+      const asig = datos.asignaturas.find(a => a.id === ev.asignaturaId);
+      const colorFondo = asig ? asig.color : "#64748b";
+      const badge = document.createElement("div");
+      badge.className = "etiqueta-evento";
+      badge.style.backgroundColor = colorFondo;
+      badge.style.color = obtenerColorTextoContraste(colorFondo);
+      badge.textContent = ev.tipo === "examen" ? "Examen" : "Entrega";
+      badge.title = `${asig ? asig.nombre : "General"} - ${ev.titulo}`;
+      
+      badge.onclick = (e) => {
+        e.stopPropagation();
+        if (!modoSoloLectura) {
+          abrirModalEditar(ev.id);
+        } else {
+          abrirDetalleDia(fechaISO);
+        }
+      };
+      celda.appendChild(badge);
+    });
+
+    // Clic en el día
+    celda.onclick = () => {
+      if (eventosDia.length > 0) {
+        abrirDetalleDia(fechaISO);
+      } else if (!modoSoloLectura) {
+        abrirModal("entrega", fechaISO);
+      }
+    };
+
+    if (modoSoloLectura && eventosDia.length === 0) {
+      celda.style.cursor = "default";
+    }
+
+    grid.appendChild(celda);
+  }
+}
+
+// --- PRÓXIMOS 7 DÍAS Y WHATSAPP ---
+function obtenerEventosProximos() {
+  const hoy = new Date();
+  hoy.setHours(0, 0, 0, 0);
+  const limite = new Date(hoy);
+  limite.setDate(hoy.getDate() + 7);
+
+  return datos.eventos
+    .filter(ev => {
+      const fechaEv = new Date(ev.fecha + "T00:00:00");
+      return fechaEv >= hoy && fechaEv <= limite;
+    })
+    .sort((a, b) => a.fecha.localeCompare(b.fecha));
+}
+
+function renderizarProximos7Dias() {
+  const lista = document.getElementById("lista-proximos");
+  lista.innerHTML = "";
+  const proximos = obtenerEventosProximos();
+
+  if (proximos.length === 0) {
+    lista.innerHTML = "<li style='color:var(--text-muted)'>Sin entregas ni exámenes en los próximos 7 días.</li>";
+    return;
+  }
+
+  proximos.forEach(ev => {
+    const asig = datos.asignaturas.find(a => a.id === ev.asignaturaId);
+    const [y, m, d] = ev.fecha.split("-");
+    const colorReal = asig ? asig.color : "#64748b";
+    const nombreAsig = asig ? asig.nombre : "General";
+
+    const li = document.createElement("li");
+    li.innerHTML = `<strong>${d}/${m}</strong> - [<span class="mini-dot" style="background:${colorReal}"></span>${nombreAsig}] ${ev.titulo} <em>(${ev.tipo})</em>`;
+    lista.appendChild(li);
+  });
+}
+
+function copiarParaWhatsApp() {
+  const proximos = obtenerEventosProximos();
+  if (proximos.length === 0) return alert("No hay eventos en los próximos 7 días para copiar.");
+
+  let texto = `*📅 Próximos 7 días (${nombreUsuarioActual || "Clase"}):*\n`;
+  proximos.forEach(ev => {
+    const asig = datos.asignaturas.find(a => a.id === ev.asignaturaId);
+    const [y, m, d] = ev.fecha.split("-");
+    const icono = ev.tipo === "examen" ? "📝" : "📄";
+    const circuloColor = asig ? obtenerEmojiColorCercano(asig.color) : "⚪";
+    const nombreAsig = asig ? asig.nombre : "General";
+
+    texto += `• *${d}/${m}* - [${circuloColor}${nombreAsig}] ${icono} ${ev.titulo} _(${ev.tipo})_\n`;
+  });
+
+  navigator.clipboard.writeText(texto).then(() => alert("¡Copiado con formato WhatsApp!"));
+}
+
+// --- LEYENDA Y CONFIGURACIÓN ---
+function renderizarLeyendaYConfig() {
+  const leyenda = document.getElementById("lista-leyenda");
+  const configAsig = document.getElementById("config-lista-asignaturas");
+  const selectAsig = document.getElementById("evento-asignatura");
+  const configSemanas = document.getElementById("config-lista-semanas");
+
+  leyenda.innerHTML = "";
+  configAsig.innerHTML = "";
+  selectAsig.innerHTML = "";
+  configSemanas.innerHTML = "";
+
+  datos.asignaturas.forEach(asig => {
+    leyenda.innerHTML += `<li class="item-leyenda"><span class="color-dot" style="background:${asig.color}"></span>${asig.nombre}</li>`;
+
+    const li = document.createElement("li");
+    li.innerHTML = `<span class="color-dot" style="background:${asig.color}"></span> ${asig.nombre} `;
+    const btnDel = document.createElement("button");
+    btnDel.textContent = "Eliminar";
+    btnDel.onclick = async () => {
+      datos.asignaturas = datos.asignaturas.filter(a => a.id !== asig.id);
+      await guardarEnNube();
+      renderizarTodo();
+    };
+    li.appendChild(btnDel);
+    configAsig.appendChild(li);
+
+    selectAsig.innerHTML += `<option value="${asig.id}">${asig.nombre}</option>`;
+  });
+
+  datos.semanasExamenes.forEach((sem, index) => {
+    const [, mIni, dIni] = sem.inicio.split("-");
+    const [, mFin, dFin] = sem.fin.split("-");
+
+    leyenda.innerHTML += `
+      <li class="item-leyenda-examen">
+        <span class="leyenda-izq">
+          <span class="exam-dot"></span>
+          <span>Semana de exámenes</span>
+        </span>
+        <span class="leyenda-fechas">${dIni}/${mIni} - ${dFin}/${mFin}</span>
+      </li>
+    `;
+
+    const li = document.createElement("li");
+    li.textContent = `Del ${dIni}/${mIni} al ${dFin}/${mFin} `;
+    const btnDel = document.createElement("button");
+    btnDel.textContent = "Quitar";
+    btnDel.onclick = async () => {
+      datos.semanasExamenes.splice(index, 1);
+      await guardarEnNube();
+      renderizarTodo();
+    };
+    li.appendChild(btnDel);
+    configSemanas.appendChild(li);
+  });
+}
+
+// --- MODALES (AÑADIR, EDITAR, ELIMINAR Y MENÚ DEL DÍA) ---
+function abrirModal(tipo, fechaPreseleccionada = "") {
+  if (datos.asignaturas.length === 0) {
+    alert("Primero añade al menos una asignatura o módulo en 'Configuración'");
+    return;
+  }
+  eventoEditandoId = null;
+  document.getElementById("form-evento").reset();
+  document.getElementById("evento-tipo").value = tipo;
+  document.getElementById("evento-fecha").value = fechaPreseleccionada;
+  document.getElementById("modal-titulo").textContent = tipo === "entrega" ? "Añadir Entrega / Tarea" : "Añadir Examen";
+  document.getElementById("btn-eliminar-evento-modal").classList.add("oculto");
+  document.getElementById("modal-evento").classList.remove("oculto");
+}
+
+function abrirModalEditar(id) {
+  const ev = datos.eventos.find(e => e.id === id);
+  if (!ev) return;
+
+  eventoEditandoId = id;
+  document.getElementById("modal-titulo").textContent = "Editar Evento";
+  document.getElementById("evento-tipo").value = ev.tipo;
+  document.getElementById("evento-titulo").value = ev.titulo;
+  document.getElementById("evento-fecha").value = ev.fecha;
+  document.getElementById("evento-asignatura").value = ev.asignaturaId;
+  document.getElementById("evento-descripcion").value = ev.descripcion || "";
+  document.getElementById("evento-enlace").value = ev.enlace || "";
+
+  document.getElementById("btn-eliminar-evento-modal").classList.remove("oculto");
+  document.getElementById("modal-evento").classList.remove("oculto");
+}
+
+function abrirDetalleDia(fechaISO) {
+  const eventosDia = datos.eventos.filter(e => e.fecha === fechaISO);
+  if (eventosDia.length === 0) return;
+
+  fechaDetalleActual = fechaISO;
+
+  const [y, m, d] = fechaISO.split("-");
+  const meses = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+  document.getElementById("detalle-fecha-titulo").textContent = `${Number(d)} de ${meses[Number(m) - 1]} de ${y}`;
+
+  const btnAnadirDesdeDetalle = document.getElementById("btn-anadir-desde-detalle");
+  if (!modoSoloLectura) {
+    btnAnadirDesdeDetalle.classList.remove("oculto");
+  } else {
+    btnAnadirDesdeDetalle.classList.add("oculto");
+  }
+
+  const contenedor = document.getElementById("detalle-lista-eventos");
+  contenedor.innerHTML = "";
+
+  eventosDia.forEach(ev => {
+    const asig = datos.asignaturas.find(a => a.id === ev.asignaturaId);
+    const color = asig ? asig.color : "#64748b";
+    const nombreAsig = asig ? asig.nombre : "General";
+    const tipoTexto = ev.tipo === "examen" ? "Examen" : "Entrega / Tarea";
+
+    const card = document.createElement("div");
+    card.className = "tarjeta-detalle-evento";
+    card.style.borderLeftColor = color;
+
+    let htmlEnlace = "";
+    if (ev.enlace && ev.enlace.trim() !== "") {
+      htmlEnlace = `
+        <a href="${ev.enlace}" target="_blank" rel="noopener noreferrer" class="btn-aula-virtual">🔗 Abrir Aula Virtual</a>
+        <button type="button" class="btn-copiar-enlace" data-url="${ev.enlace}">Copiar enlace</button>
+      `;
+    }
+
+    let htmlEditar = "";
+    if (!modoSoloLectura) {
+      htmlEditar = `<button type="button" class="btn-editar-evento" data-id="${ev.id}">✏️ Editar</button>`;
+    }
+
+    const tieneAcciones = htmlEnlace !== "" || htmlEditar !== "";
+
+    card.innerHTML = `
+      <div class="tarjeta-detalle-top">
+        <span class="tarjeta-detalle-asig" style="color:${color}">${nombreAsig}</span>
+        <span class="tarjeta-detalle-tipo">${tipoTexto}</span>
+      </div>
+      <div class="tarjeta-detalle-titulo">${ev.titulo}</div>
+      ${ev.descripcion ? `<div class="tarjeta-detalle-desc">${ev.descripcion}</div>` : ""}
+      ${tieneAcciones ? `<div class="tarjeta-detalle-acciones">${htmlEnlace}${htmlEditar}</div>` : ""}
+    `;
+
+    contenedor.appendChild(card);
+  });
+
+  contenedor.querySelectorAll(".btn-copiar-enlace").forEach(btn => {
+    btn.onclick = () => {
+      navigator.clipboard.writeText(btn.dataset.url).then(() => {
+        btn.textContent = "¡Copiado!";
+        setTimeout(() => btn.textContent = "Copiar enlace", 1500);
+      });
+    };
+  });
+
+  contenedor.querySelectorAll(".btn-editar-evento").forEach(btn => {
+    btn.onclick = () => {
+      document.getElementById("modal-detalle-dia").classList.add("oculto");
+      abrirModalEditar(Number(btn.dataset.id));
+    };
+  });
+
+  document.getElementById("modal-detalle-dia").classList.remove("oculto");
+}
+
+// --- EVENTOS UI ---
+function configurarEventosUI() {
+  document.getElementById("btn-tema").onclick = () => {
+    const seraOscuro = !document.body.classList.contains("dark-mode");
+    aplicarTema(seraOscuro);
+  };
+
+  document.getElementById("btn-login").onclick = iniciarSesion;
+  document.getElementById("btn-registro").onclick = registrarUsuario;
+  document.getElementById("btn-logout").onclick = () => signOut(auth);
+
+  document.getElementById("btn-compartir-clase").onclick = () => {
+    if (!uidActual) return;
+    const urlBase = window.location.origin + window.location.pathname;
+    const enlace = `${urlBase}?clase=${uidActual}`;
+    navigator.clipboard.writeText(enlace).then(() => {
+      alert("¡Enlace de solo lectura copiado! Pásalo por el grupo de WhatsApp para que tus compañeros vean el calendario sin poder editarlo.");
+    });
+  };
+
+  document.getElementById("btn-salir-lectura").onclick = () => {
+    window.location.href = window.location.origin + window.location.pathname;
+  };
+
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".vista").forEach(v => v.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById(`vista-${btn.dataset.tab}`).classList.add("active");
+    };
+  });
+
+  document.getElementById("mes-anterior").onclick = () => { fechaVisualizada.setMonth(fechaVisualizada.getMonth() - 1); renderizarCalendario(); };
+  document.getElementById("mes-siguiente").onclick = () => { fechaVisualizada.setMonth(fechaVisualizada.getMonth() + 1); renderizarCalendario(); };
+  document.getElementById("btn-hoy").onclick = () => { fechaVisualizada = new Date(); renderizarCalendario(); };
+
+  document.getElementById("btn-copiar-wa").onclick = copiarParaWhatsApp;
+
+  document.getElementById("btn-abrir-entrega").onclick = () => abrirModal("entrega");
+  document.getElementById("btn-abrir-examen").onclick = () => abrirModal("examen");
+  document.getElementById("btn-cerrar-modal").onclick = () => document.getElementById("modal-evento").classList.add("oculto");
+  document.getElementById("btn-cerrar-detalle").onclick = () => document.getElementById("modal-detalle-dia").classList.add("oculto");
+  document.getElementById("btn-cerrar-detalle-footer").onclick = () => document.getElementById("modal-detalle-dia").classList.add("oculto");
+
+  document.getElementById("btn-anadir-desde-detalle").onclick = () => {
+    document.getElementById("modal-detalle-dia").classList.add("oculto");
+    abrirModal("entrega", fechaDetalleActual);
+  };
+
+  document.getElementById("btn-eliminar-evento-modal").onclick = async () => {
+    if (!eventoEditandoId) return;
+    if (!confirm("¿Seguro que quieres eliminar este evento?")) return;
+
+    datos.eventos = datos.eventos.filter(e => e.id !== eventoEditandoId);
+    eventoEditandoId = null;
+    await guardarEnNube();
+    document.getElementById("modal-evento").classList.add("oculto");
+    renderizarTodo();
+  };
+
+  document.getElementById("form-evento").onsubmit = async (e) => {
+    e.preventDefault();
+    const datosFormulario = {
+      tipo: document.getElementById("evento-tipo").value,
+      titulo: document.getElementById("evento-titulo").value,
+      fecha: document.getElementById("evento-fecha").value,
+      asignaturaId: Number(document.getElementById("evento-asignatura").value),
+      descripcion: document.getElementById("evento-descripcion").value.trim(),
+      enlace: document.getElementById("evento-enlace").value.trim()
+    };
+
+    if (eventoEditandoId) {
+      const index = datos.eventos.findIndex(ev => ev.id === eventoEditandoId);
+      if (index !== -1) {
+        datos.eventos[index] = { id: eventoEditandoId, ...datosFormulario };
+      }
+      eventoEditandoId = null;
+    } else {
+      datos.eventos.push({ id: Date.now(), ...datosFormulario });
+    }
+
+    await guardarEnNube();
+    e.target.reset();
+    document.getElementById("modal-evento").classList.add("oculto");
+    renderizarTodo();
+  };
+
+  document.getElementById("form-asignatura").onsubmit = async (e) => {
+    e.preventDefault();
+    datos.asignaturas.push({
+      id: Date.now(),
+      nombre: document.getElementById("nombre-asignatura").value,
+      color: document.getElementById("color-asignatura").value
+    });
+    await guardarEnNube();
+    e.target.reset();
+    renderizarTodo();
+  };
+
+  document.getElementById("form-semana-examen").onsubmit = async (e) => {
+    e.preventDefault();
+    datos.semanasExamenes.push({
+      inicio: document.getElementById("examen-inicio").value,
+      fin: document.getElementById("examen-fin").value
+    });
+    await guardarEnNube();
+    e.target.reset();
+    renderizarTodo();
+  };
+
+  document.getElementById("select-comunidad").onchange = async (e) => {
+    datos.comunidad = e.target.value;
+    datos.municipio = "";
+    await cargarCalendarioComunidad(datos.comunidad);
+    await guardarEnNube();
+    renderizarCalendario();
+  };
+
+  document.getElementById("select-etapa").onchange = async (e) => {
+    datos.etapa = e.target.value;
+    await guardarEnNube();
+    renderizarCalendario();
+  };
+
+  document.getElementById("select-municipio").onchange = async (e) => {
+    datos.municipio = e.target.value;
+    await guardarEnNube();
+    renderizarCalendario();
+  };
+}

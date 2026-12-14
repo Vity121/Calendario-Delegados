@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calendario de Clase - ESO, Bachillerato y FP</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- BARRA SUPERIOR: Izquierda (Tema) | Centro (Navegación) | Derecha (Usuario) -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="btn-tema" class="btn-icono" title="Cambiar tema claro/oscuro" aria-label="Cambiar tema"></button>
+    </div>
+
+    <nav class="tabs topbar-center" id="nav-tabs">
+      <button class="tab-btn active" data-tab="calendario">📅 Calendario</button>
+      <button class="tab-btn" data-tab="config" id="tab-config-btn">⚙️ Configuración</button>
+    </nav>
+
+    <div class="topbar-right">
+      <!-- Formulario de Login / Registro (Delegados) -->
+      <div class="login-box" id="auth-box">
+        <input type="text" id="input-usuario" placeholder="Ej. 4esoB_cervantes" autocomplete="username">
+        <input type="password" id="input-password" placeholder="Contraseña (mín. 6)" autocomplete="current-password">
+        <button id="btn-login">Entrar</button>
+        <button id="btn-registro">Crear clase</button>
+      </div>
+
+      <!-- Barra cuando el delegado tiene sesión iniciada -->
+      <div class="login-box oculto" id="user-logged-box">
+        <span id="usuario-actual" class="badge-usuario"></span>
+        <button id="btn-compartir-clase" title="Copiar enlace de solo lectura para alumnos">🔗 Enlace clase</button>
+        <button id="btn-logout">Salir</button>
+      </div>
+
+      <!-- Aviso cuando un alumno entra por el enlace compartido -->
+      <div class="login-box oculto" id="readonly-box">
+        <span class="badge-readonly">Modo lectura</span>
+        <button id="btn-salir-lectura">Soy delegado</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- VISTA 1: CALENDARIO -->
+  <main id="vista-calendario" class="vista active">
+    <div class="layout-principal">
+      
+      <!-- COLUMNA IZQUIERDA: Cuadrícula interactiva -->
+      <section class="calendario-contenedor">
+        <div class="calendario-controles">
+          <div class="nav-mes">
+            <button id="mes-anterior" title="Mes anterior">◀</button>
+            <button id="btn-hoy" title="Volver al mes actual">Hoy</button>
+            <button id="mes-siguiente" title="Mes siguiente">▶</button>
+          </div>
+          <h2 id="mes-titulo">Diciembre 2026</h2>
+          <span class="ayuda-clic" id="texto-ayuda-clic">💡 Haz clic en un día para añadir evento</span>
+        </div>
+
+        <div class="dias-semana">
+          <div>L</div><div>M</div><div>X</div><div>J</div><div>V</div><div>S</div><div>D</div>
+        </div>
+        
+        <div id="grid-calendario" class="grid-calendario"></div>
+      </section>
+
+      <!-- COLUMNA DERECHA: Panel lateral -->
+      <aside class="panel-lateral">
+        <div class="acciones-rapidas" id="acciones-delegado">
+          <button id="btn-abrir-entrega" class="btn-accion">Añadir entrega</button>
+          <button id="btn-abrir-examen" class="btn-accion">Añadir examen</button>
+        </div>
+
+        <div class="caja-lateral">
+          <div class="caja-header">
+            <h3>Próximos 7 días</h3>
+            <button id="btn-copiar-wa" class="btn-whatsapp" title="Copiar resumen para WhatsApp">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+                <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824zm-3.423-14.416c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm.029 18.88c-1.161 0-2.305-.292-3.318-.844l-3.677.964.984-3.595c-.607-1.052-.927-2.246-.926-3.468.001-3.825 3.113-6.937 6.937-6.937 1.856.001 3.598.723 4.907 2.034 1.31 1.311 2.031 3.054 2.03 4.908-.001 3.825-3.113 6.938-6.937 6.938z"/>
+              </svg>
+              <span>WhatsApp</span>
+            </button>
+          </div>
+          <ul id="lista-proximos" class="lista-eventos"></ul>
+        </div>
+
+        <div class="caja-lateral">
+          <h3>Leyenda</h3>
+          <ul id="lista-leyenda" class="lista-leyenda"></ul>
+        </div>
+      </aside>
+
+    </div>
+  </main>
+
+  <!-- VISTA 2: CONFIGURACIÓN (Solo Delegado) -->
+  <main id="vista-config" class="vista">
+    <div class="config-contenedor">
+      
+      <section class="caja-config">
+        <h3>Asignaturas / Módulos</h3>
+        <form id="form-asignatura" class="form-inline">
+          <input type="text" id="nombre-asignatura" placeholder="Ej. Matemáticas / Programación" required>
+          <input type="color" id="color-asignatura" value="#3b82f6" title="Color">
+          <button type="submit">Agregar</button>
+        </form>
+        <ul id="config-lista-asignaturas" class="lista-config"></ul>
+      </section>
+
+      <section class="caja-config">
+        <h3>Semana de Exámenes / Evaluación</h3>
+        <p class="texto-ayuda">Superpone un fondo especial en los días seleccionados.</p>
+        <form id="form-semana-examen" class="form-inline">
+          <label>Inicio: <input type="date" id="examen-inicio" required></label>
+          <label>Fin: <input type="date" id="examen-fin" required></label>
+          <button type="submit">Marcar días</button>
+        </form>
+        <ul id="config-lista-semanas" class="lista-config"></ul>
+      </section>
+
+      <section class="caja-config">
+        <h3>Calendario Escolar Oficial</h3>
+        <div class="config-columna">
+          <label>Comunidad Autónoma:
+            <select id="select-comunidad">
+              <option value="madrid">Comunidad de Madrid</option>
+            </select>
+          </label>
+
+          <label>Etapa Educativa:
+            <select id="select-etapa">
+              <option value="eso_bach">ESO / Bachillerato</option>
+              <option value="fp">Formación Profesional (FP)</option>
+            </select>
+          </label>
+
+          <label>Municipio (festivos locales):
+            <select id="select-municipio">
+              <option value="">Solo festivos generales de la Comunidad</option>
+            </select>
+          </label>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- MODAL AÑADIR / EDITAR EVENTO (Delegado) -->
+  <div id="modal-evento" class="modal oculto">
+    <div class="modal-contenido">
+      <h3 id="modal-titulo">Añadir Evento</h3>
+      <form id="form-evento">
+        <label>Tipo:
+          <select id="evento-tipo">
+            <option value="entrega">Entrega / Deberes / Práctica</option>
+            <option value="examen">Examen</option>
+          </select>
+        </label>
+        <label>Título:
+          <input type="text" id="evento-titulo" placeholder="Ej. Ejercicios pág. 42 / Parcial T1" required>
+        </label>
+        <label>Fecha:
+          <input type="date" id="evento-fecha" required>
+        </label>
+        <label>Asignatura / Módulo:
+          <select id="evento-asignatura" required></select>
+        </label>
+        <label>Descripción (opcional):
+          <textarea id="evento-descripcion" rows="3" placeholder="Ej. Subir en PDF antes de las 23:59, entra tema 1 y 2..."></textarea>
+        </label>
+        <label>Enlace al Aula Virtual (opcional):
+          <input type="url" id="evento-enlace" placeholder="https://aulavirtual3.educa.madrid.org/...">
+        </label>
+        <div class="modal-botones modal-botones-split">
+          <button type="button" id="btn-eliminar-evento-modal" class="btn-peligro oculto">Eliminar</button>
+          <div class="modal-botones-derecha">
+            <button type="button" id="btn-cerrar-modal">Cancelar</button>
+            <button type="submit" class="btn-primario">Guardar</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL DETALLE DEL DÍA (Para todos; con opciones extra para Delegado) -->
+  <div id="modal-detalle-dia" class="modal oculto">
+    <div class="modal-contenido modal-detalle">
+      <div class="modal-detalle-header">
+        <h3 id="detalle-fecha-titulo">Eventos del día</h3>
+        <button type="button" id="btn-cerrar-detalle" class="btn-cerrar-x" title="Cerrar">✕</button>
+      </div>
+      <div id="detalle-lista-eventos" class="detalle-lista"></div>
+      <div class="modal-botones modal-botones-split">
+        <button type="button" id="btn-anadir-desde-detalle" class="btn-primario oculto">+ Añadir evento este día</button>
+        <button type="button" id="btn-cerrar-detalle-footer">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

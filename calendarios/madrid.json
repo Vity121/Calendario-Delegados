@@ -1,0 +1,78 @@
+{
+  "curso": "2026-2027",
+  "etapas": {
+    "eso_bach": {
+      "inicioCurso": "2026-09-08",
+      "finCurso": "2027-06-18"
+    },
+    "fp": {
+      "inicioCurso": "2026-09-08",
+      "finCurso": "2027-06-18"
+    }
+  },
+  "festivosComunes": [
+    { "fecha": "2026-10-12", "motivo": "Fiesta Nacional de España" },
+    { "fecha": "2026-11-02", "motivo": "Día no lectivo" },
+    { "fecha": "2026-12-07", "motivo": "Día no lectivo" },
+    { "fecha": "2026-12-08", "motivo": "Inmaculada Concepción" },
+    { "fecha": "2027-01-01", "motivo": "Año Nuevo" },
+    { "fecha": "2027-01-06", "motivo": "Epifanía del Señor (Reyes)" },
+    { "fecha": "2027-01-07", "motivo": "Día no lectivo" },
+    { "fecha": "2027-02-12", "motivo": "Día no lectivo" },
+    { "fecha": "2027-02-15", "motivo": "Día no lectivo" },
+    { "fecha": "2027-03-19", "motivo": "Día no lectivo" },
+    { "fecha": "2027-03-25", "motivo": "Jueves Santo" },
+    { "fecha": "2027-03-26", "motivo": "Viernes Santo" },
+    { "fecha": "2027-03-29", "motivo": "Día no lectivo" },
+    { "fecha": "2027-05-01", "motivo": "Fiesta del Trabajo" },
+    { "fecha": "2027-05-03", "motivo": "Fiesta de la Comunidad de Madrid" }
+  ],
+  "vacaciones": [
+    {
+      "inicio": "2026-12-23",
+      "fin": "2027-01-06",
+      "motivo": "Vacaciones de Navidad"
+    },
+    {
+      "inicio": "2027-03-20",
+      "fin": "2027-03-28",
+      "motivo": "Vacaciones de Semana Santa"
+    }
+  ],
+  "municipios": {
+    "Madrid Capital": [
+      { "fecha": "2026-11-09", "motivo": "Virgen de la Almudena" },
+      { "fecha": "2027-05-15", "motivo": "San Isidro" }
+    ],
+    "Alcalá de Henares": [
+      { "fecha": "2026-10-09", "motivo": "Festivo local Alcalá" }
+    ],
+    "Alcobendas": [
+      { "fecha": "2027-01-25", "motivo": "Virgen de la Paz" },
+      { "fecha": "2027-05-15", "motivo": "San Isidro" }
+    ],
+    "Alcorcón": [
+      { "fecha": "2026-09-08", "motivo": "Virgen de los Remedios" }
+    ],
+    "Fuenlabrada": [
+      { "fecha": "2026-09-14", "motivo": "Cristo de la Misericordia" },
+      { "fecha": "2027-03-09", "motivo": "Día de Santa Juana" }
+    ],
+    "Getafe": [
+      { "fecha": "2027-05-17", "motivo": "Festivo local Getafe" }
+    ],
+    "Leganés": [
+      { "fecha": "2026-10-11", "motivo": "San Nicasio" }
+    ],
+    "Móstoles": [
+      { "fecha": "2026-09-12", "motivo": "Virgen de los Santos" },
+      { "fecha": "2027-05-02", "motivo": "Festivo local Móstoles" }
+    ],
+    "Parla": [
+      { "fecha": "2026-09-14", "motivo": "Virgen de la Soledad" }
+    ],
+    "Torrejón de Ardoz": [
+      { "fecha": "2026-10-05", "motivo": "Virgen del Rosario" }
+    ]
+  }
+}
