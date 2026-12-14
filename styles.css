@@ -257,32 +257,6 @@ button:hover { opacity: 0.88; }
   text-overflow: ellipsis;
 }
 
-/* Ajustes compactos de celdas en móvil */
-@media (max-width: 600px) {
-  .calendario-contenedor { padding: 8px; }
-  .celda-dia {
-    min-height: 74px;
-    padding: 3px 2px;
-    gap: 3px;
-    align-items: center;
-  }
-  .num-dia { font-size: 0.78rem; align-self: flex-start; padding-left: 2px; }
-  .etiqueta-evento {
-    width: 100%;
-    font-size: 0.7rem;
-    padding: 2px 1px;
-    letter-spacing: 0.2px;
-  }
-  .etiqueta-festivo {
-    font-size: 0.68rem;
-    text-align: center;
-    background: rgba(220, 38, 38, 0.14);
-    padding: 1px 4px;
-    border-radius: 3px;
-    width: 100%;
-  }
-}
-
 /* Panel Lateral */
 .panel-lateral { display: flex; flex-direction: column; gap: 16px; }
 .acciones-rapidas { display: flex; flex-direction: column; gap: 8px; }
@@ -323,8 +297,9 @@ button:hover { opacity: 0.88; }
 }
 .leyenda-fechas { font-size: 0.8rem; color: var(--text-muted); font-weight: 500; }
 
+/* Oculta por defecto en PC; visible solo en móvil */
 .leyenda-abreviaturas {
-  display: flex;
+  display: none;
   flex-wrap: wrap;
   gap: 8px;
   padding-top: 8px;
@@ -345,6 +320,35 @@ button:hover { opacity: 0.88; }
 }
 .badge-abrev strong { color: var(--text-main); }
 .badge-abrev.fes strong { color: var(--festivo-text); }
+
+/* Ajustes compactos de celdas y leyenda en móvil */
+@media (max-width: 600px) {
+  .calendario-contenedor { padding: 8px; }
+  .celda-dia {
+    min-height: 74px;
+    padding: 3px 2px;
+    gap: 3px;
+    align-items: center;
+  }
+  .num-dia { font-size: 0.78rem; align-self: flex-start; padding-left: 2px; }
+  .etiqueta-evento {
+    width: 100%;
+    font-size: 0.7rem;
+    padding: 2px 1px;
+    letter-spacing: 0.2px;
+  }
+  .etiqueta-festivo {
+    font-size: 0.68rem;
+    text-align: center;
+    background: rgba(220, 38, 38, 0.14);
+    padding: 1px 4px;
+    border-radius: 3px;
+    width: 100%;
+  }
+  .leyenda-abreviaturas {
+    display: flex;
+  }
+}
 
 /* Círculo de color real dentro de Próximos 7 días */
 .mini-dot {
