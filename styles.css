@@ -493,6 +493,11 @@ button:hover { opacity: 0.88; }
 }
 
 /* Footer */
+html, body {
+  width: 100%;
+  overflow-x: hidden;
+}
+
 body {
   min-height: 100vh;
   display: flex;
@@ -505,13 +510,14 @@ body {
 }
 
 .footer-web {
+  width: 100%;
   text-align: center;
-  padding: 16px;
+  padding: 16px 20px;
   font-size: 0.85rem;
   color: var(--text-muted);
   border-top: 1px solid var(--border-color);
   background: var(--bg-topbar);
-  margin-top: 24px;
+  margin-top: auto;
 }
 
 .footer-web a {
