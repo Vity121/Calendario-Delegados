@@ -228,7 +228,6 @@ onAuthStateChanged(auth, async (user) => {
     loggedBox.classList.add("oculto");
     tabConfigBtn.classList.add("oculto");
 
-    // Asegurar que vuelva a la pestaña Calendario si cerró sesión desde Configuración
     document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
     document.querySelectorAll(".vista").forEach(v => v.classList.remove("active"));
     document.querySelector('.tab-btn[data-tab="calendario"]').classList.add("active");
@@ -754,7 +753,7 @@ function configurarEventosUI() {
     renderizarCalendario();
   };
 
-  // --- MODAL FEEDBACK / CONTACTO ---
+  // --- MODAL FEEDBACK / CONTACTO (WEB3FORMS) ---
   const modalFeedback = document.getElementById("modal-feedback");
   const cerrarModalFeedback = () => modalFeedback.classList.add("oculto");
 
@@ -778,31 +777,32 @@ function configurarEventosUI() {
     btnEnviar.textContent = "Enviando...";
 
     try {
-      const formData = new FormData();
-      formData.append("email", email);
-      formData.append("_subject", `[Calendario Clase] ${asunto}`);
-      formData.append("mensaje", descripcion);
-      formData.append("_captcha", "false");
-
-      const respuesta = await fetch("https://formsubmit.co/ajax/victorosuna114@gmail.com", {
+      const respuesta = await fetch("https://api.web3forms.com/submit", {
         method: "POST",
         headers: {
+          "Content-Type": "application/json",
           "Accept": "application/json"
         },
-        body: formData
+        body: JSON.stringify({
+          access_key: "b8080ae9-4ffd-48c6-8f68-9014c72d529d",
+          subject: `[Calendario Clase] ${asunto}`,
+          from_name: "Calendario de Clase",
+          email: email,
+          mensaje: descripcion
+        })
       });
 
       const resultado = await respuesta.json();
 
-      if (respuesta.ok && resultado.success !== "false") {
-        alert("¡Mensaje enviado correctamente! Revisa tu correo para activar el formulario si es el primer envío desde esta web.");
+      if (resultado.success) {
+        alert("¡Mensaje enviado correctamente! Gracias por tu feedback.");
         e.target.reset();
         cerrarModalFeedback();
       } else {
-        alert("Aviso de FormSubmit: " + (resultado.message || "Revisa tu bandeja de entrada para activar el formulario en este dominio."));
+        alert("No se pudo enviar el mensaje: " + (resultado.message || "Revisa la clave de Web3Forms."));
       }
     } catch (error) {
-      alert("Error de conexión al enviar el formulario. Comprueba si tienes algún bloqueador de anuncios activo.");
+      alert("Error de conexión al enviar el formulario.");
     } finally {
       btnEnviar.disabled = false;
       btnEnviar.textContent = "Enviar";
