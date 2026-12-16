@@ -30,10 +30,18 @@ body.dark-mode {
 
 * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
 
+html, body {
+  width: 100%;
+  overflow-x: hidden;
+}
+
 body {
   background-color: var(--bg-body);
   color: var(--text-main);
   transition: background 0.2s, color 0.2s;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
 }
 
 .oculto { display: none !important; }
@@ -67,6 +75,31 @@ body {
   align-items: center;
   justify-content: flex-end;
   min-width: 0;
+}
+
+/* Contenedor vertical del login y texto de guía */
+.auth-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.ayuda-login {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  text-align: right;
+  line-height: 1.3;
+}
+
+.ayuda-login a {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.ayuda-login a:hover {
+  opacity: 0.85;
 }
 
 /* Login alineado en una única línea horizontal en PC */
@@ -119,6 +152,14 @@ body {
     width: auto;
     border-top: none;
     padding-top: 0;
+  }
+  .auth-wrapper {
+    width: 100%;
+    align-items: center;
+  }
+  .ayuda-login {
+    text-align: center;
+    margin-top: 2px;
   }
   /* Cuadrícula 2x2 limpia en móvil para login: arriba 2 inputs, abajo 2 botones */
   .login-form-grid {
@@ -175,7 +216,7 @@ button:hover { opacity: 0.88; }
 
 /* Vistas */
 .vista { display: none; padding: 16px; max-width: 1350px; margin: 0 auto; }
-.vista.active { display: block; }
+.vista.active { display: block; flex: 1; width: 100%; }
 
 .layout-principal {
   display: grid;
@@ -373,6 +414,7 @@ button:hover { opacity: 0.88; }
 .modal-contenido {
   background: var(--bg-card); padding: 20px; border-radius: 8px;
   width: 92%; max-width: 420px; border: 1px solid var(--border-color);
+  max-height: 90vh; overflow-y: auto;
 }
 .modal-contenido form { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
 .modal-contenido label { display: flex; flex-direction: column; gap: 4px; font-size: 0.9rem; font-weight: 500; }
@@ -492,23 +534,55 @@ button:hover { opacity: 0.88; }
   font-weight: 600;
 }
 
-/* Footer */
-html, body {
-  width: 100%;
-  overflow-x: hidden;
-}
-
-body {
-  min-height: 100vh;
+/* Estilos internos del modal de guía */
+.guia-cuerpo {
   display: flex;
   flex-direction: column;
+  gap: 10px;
+  margin: 12px 0;
+  font-size: 0.88rem;
+  line-height: 1.45;
 }
 
-.vista.active {
-  flex: 1;
-  width: 100%;
+.caja-formato-guia {
+  background: var(--bg-body);
+  border: 1px dashed var(--accent);
+  border-radius: 6px;
+  padding: 10px;
+  text-align: center;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--accent);
+  word-break: break-all;
 }
 
+.lista-guia-ejemplos {
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ejemplos-guia-box {
+  background: var(--bg-control);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.83rem;
+}
+
+.guia-cuerpo code {
+  background: var(--bg-body);
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.84rem;
+}
+
+/* Footer */
 .footer-web {
   width: 100%;
   text-align: center;

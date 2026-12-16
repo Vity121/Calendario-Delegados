@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Calendario de Clase - ESO, Bachillerato y FP</title>
-  <link rel="icon" type="image/svg+xml" href="calendario-favicon.svg">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="stylesheet" href="styles.css">
 </head>
 
@@ -24,11 +24,16 @@
 
     <div class="topbar-right">
       <!-- Formulario de Login / Registro (Delegados) -->
-      <div class="login-box login-form-grid" id="auth-box">
-        <input type="text" id="input-usuario" placeholder="Usuario clase" autocomplete="username">
-        <input type="password" id="input-password" placeholder="Contraseña (6+)" autocomplete="current-password">
-        <button id="btn-login">Entrar</button>
-        <button id="btn-registro">Crear clase</button>
+      <div class="auth-wrapper" id="auth-box">
+        <div class="login-box login-form-grid">
+          <input type="text" id="input-usuario" placeholder="Usuario clase" autocomplete="username">
+          <input type="password" id="input-password" placeholder="Contraseña (6+)" autocomplete="current-password">
+          <button id="btn-login">Entrar</button>
+          <button id="btn-registro">Crear clase</button>
+        </div>
+        <p class="ayuda-login">
+          ¿Problemas para iniciar sesión? Haz click <a href="#" id="link-guia-login">aquí</a> para ver una guía de acceso
+        </p>
       </div>
 
       <!-- Barra cuando el delegado tiene sesión iniciada -->
@@ -239,6 +244,45 @@
           <button type="submit" id="btn-enviar-feedback" class="btn-primario">Enviar</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- MODAL GUÍA DE ACCESO -->
+  <div id="modal-guia-login" class="modal oculto">
+    <div class="modal-contenido modal-detalle">
+      <div class="modal-detalle-header">
+        <h3>Guía de acceso para delegados</h3>
+        <button type="button" id="btn-cerrar-guia" class="btn-cerrar-x" title="Cerrar">✕</button>
+      </div>
+      <div class="guia-cuerpo">
+        <p>Para evitar que dos institutos o clases distintas coincidan al crear su cuenta, usa este formato para el usuario:</p>
+        
+        <div class="caja-formato-guia">
+          <code>nombreinstituto_clase_diurnotardeonocturno</code>
+        </div>
+
+        <ul class="lista-guia-ejemplos">
+          <li><strong>Instituto:</strong> nombre abreviado sin espacios ni tildes (ej. <code>iescervantes</code>).</li>
+          <li><strong>Clase:</strong> curso y grupo (ej. <code>2bacha</code>, <code>1dam</code>, <code>4esob</code>).</li>
+          <li><strong>Turno:</strong> indica <code>diurno</code>, <code>tarde</code> o <code>nocturno</code>.</li>
+        </ul>
+
+        <div class="ejemplos-guia-box">
+          <strong>Ejemplos válidos:</strong>
+          <span><code>iescervantes_2bacha_diurno</code></span>
+          <span><code>iesquevedo_1dam_tarde</code></span>
+          <span><code>ieslorca_2smr_nocturno</code></span>
+        </div>
+
+        <ul class="lista-guia-ejemplos">
+          <li><strong>Primer acceso (Crear clase):</strong> escribe el usuario y una contraseña de al menos <strong>6 caracteres</strong> y pulsa <strong>Crear clase</strong>.</li>
+          <li><strong>Siguientes accesos (Entrar):</strong> introduce los mismos datos y pulsa <strong>Entrar</strong>.</li>
+          <li><strong>Compañeros de clase:</strong> no necesitan usuario ni contraseña; entran desde el <strong>Enlace clase</strong> en modo solo lectura.</li>
+        </ul>
+      </div>
+      <div class="modal-botones">
+        <button type="button" id="btn-entendido-guia" class="btn-primario">Entendido</button>
+      </div>
     </div>
   </div>
 

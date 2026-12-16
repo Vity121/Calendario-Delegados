@@ -808,4 +808,19 @@ function configurarEventosUI() {
       btnEnviar.textContent = "Enviar";
     }
   };
+
+  // --- MODAL GUÍA DE ACCESO ---
+  const modalGuiaLogin = document.getElementById("modal-guia-login");
+  const cerrarModalGuia = () => modalGuiaLogin.classList.add("oculto");
+
+  document.getElementById("link-guia-login").onclick = (e) => {
+    e.preventDefault();
+    modalGuiaLogin.classList.remove("oculto");
+  };
+
+  document.getElementById("btn-cerrar-guia").onclick = cerrarModalGuia;
+  document.getElementById("btn-entendido-guia").onclick = cerrarModalGuia;
+  modalGuiaLogin.onclick = (e) => {
+    if (e.target === modalGuiaLogin) cerrarModalGuia();
+  };
 }
