@@ -778,28 +778,31 @@ function configurarEventosUI() {
     btnEnviar.textContent = "Enviando...";
 
     try {
+      const formData = new FormData();
+      formData.append("email", email);
+      formData.append("_subject", `[Calendario Clase] ${asunto}`);
+      formData.append("mensaje", descripcion);
+      formData.append("_captcha", "false");
+
       const respuesta = await fetch("https://formsubmit.co/ajax/victorosuna114@gmail.com", {
         method: "POST",
         headers: {
-          "Content-Type": "application/json",
           "Accept": "application/json"
         },
-        body: JSON.stringify({
-          email: email,
-          _subject: `[Calendario Clase] ${asunto}`,
-          mensaje: descripcion
-        })
+        body: formData
       });
 
-      if (respuesta.ok) {
-        alert("¡Mensaje enviado correctamente! Gracias por tu feedback.");
+      const resultado = await respuesta.json();
+
+      if (respuesta.ok && resultado.success !== "false") {
+        alert("¡Mensaje enviado correctamente! Revisa tu correo para activar el formulario si es el primer envío desde esta web.");
         e.target.reset();
         cerrarModalFeedback();
       } else {
-        alert("No se pudo enviar el mensaje. Inténtalo de nuevo más tarde.");
+        alert("Aviso de FormSubmit: " + (resultado.message || "Revisa tu bandeja de entrada para activar el formulario en este dominio."));
       }
     } catch (error) {
-      alert("Error de conexión al enviar el formulario.");
+      alert("Error de conexión al enviar el formulario. Comprueba si tienes algún bloqueador de anuncios activo.");
     } finally {
       btnEnviar.disabled = false;
       btnEnviar.textContent = "Enviar";
