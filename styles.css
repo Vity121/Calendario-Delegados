@@ -603,3 +603,70 @@ button:hover { opacity: 0.88; }
 .footer-web a:hover {
   opacity: 0.85;
 }
+
+/* Notificaciones flotantes (Toasts) */
+.toast-container {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  z-index: 100;
+  max-width: 360px;
+  pointer-events: none;
+}
+
+.toast {
+  background: var(--bg-card);
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+  border-left: 5px solid var(--accent);
+  border-radius: 8px;
+  padding: 12px 16px;
+  font-size: 0.88rem;
+  line-height: 1.4;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+  pointer-events: auto;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  animation: toastEntrar 0.25s ease forwards;
+}
+
+.toast.exito { border-left-color: #16a34a; }
+.toast.error { border-left-color: #dc2626; }
+.toast.aviso { border-left-color: #f59e0b; }
+
+.toast.saliendo {
+  animation: toastSalir 0.25s ease forwards;
+}
+
+.toast-cerrar {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  padding: 0 2px;
+  line-height: 1;
+}
+
+@keyframes toastEntrar {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes toastSalir {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(10px); }
+}
+
+@media (max-width: 600px) {
+  .toast-container {
+    left: 12px;
+    right: 12px;
+    bottom: 14px;
+    max-width: none;
+  }
+}

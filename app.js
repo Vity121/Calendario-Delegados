@@ -53,6 +53,54 @@ const ICONO_SOL = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" s
 
 const ICONO_LUNA = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg>`;
 
+// --- SISTEMA DE NOTIFICACIONES (TOASTS) Y CONFIRMACIÓN ---
+function mostrarNotificacion(mensaje, tipo = "info", duracion = 3800) {
+  const contenedor = document.getElementById("toast-container");
+  if (!contenedor) return;
+
+  const toast = document.createElement("div");
+  toast.className = `toast ${tipo}`;
+
+  const texto = document.createElement("span");
+  texto.textContent = mensaje;
+
+  const btnCerrar = document.createElement("button");
+  btnCerrar.className = "toast-cerrar";
+  btnCerrar.textContent = "✕";
+  btnCerrar.title = "Cerrar";
+
+  const eliminarToast = () => {
+    toast.classList.add("saliendo");
+    setTimeout(() => toast.remove(), 250);
+  };
+
+  btnCerrar.onclick = eliminarToast;
+  toast.appendChild(texto);
+  toast.appendChild(btnCerrar);
+  contenedor.appendChild(toast);
+
+  setTimeout(eliminarToast, duracion);
+}
+
+function pedirConfirmacion(mensaje) {
+  return new Promise((resolve) => {
+    const modal = document.getElementById("modal-confirm");
+    document.getElementById("confirm-mensaje").textContent = mensaje;
+    modal.classList.remove("oculto");
+
+    const cerrar = (resultado) => {
+      modal.classList.add("oculto");
+      resolve(resultado);
+    };
+
+    document.getElementById("btn-confirm-aceptar").onclick = () => cerrar(true);
+    document.getElementById("btn-confirm-cancelar").onclick = () => cerrar(false);
+    modal.onclick = (e) => {
+      if (e.target === modal) cerrar(false);
+    };
+  });
+}
+
 function esPantallaMovil() {
   return window.innerWidth <= 600;
 }
@@ -163,7 +211,7 @@ async function activarModoSoloLectura(uidClase) {
     await cargarCalendarioComunidad(datos.comunidad);
     renderizarTodo();
   } else {
-    alert("El enlace de clase no existe o ha sido eliminado.");
+    mostrarNotificacion("El enlace de clase no existe o ha sido eliminado.", "error");
   }
 }
 
@@ -241,31 +289,32 @@ onAuthStateChanged(auth, async (user) => {
 async function registrarUsuario() {
   const user = document.getElementById("input-usuario").value;
   const pass = document.getElementById("input-password").value;
-  if (user.trim().length < 3) return alert("El nombre de clase debe tener al menos 3 caracteres.");
-  if (pass.length < 6) return alert("La contraseña debe tener al menos 6 caracteres.");
+  if (user.trim().length < 3) return mostrarNotificacion("El nombre de clase debe tener al menos 3 caracteres.", "aviso");
+  if (pass.length < 6) return mostrarNotificacion("La contraseña debe tener al menos 6 caracteres.", "aviso");
 
   try {
     await createUserWithEmailAndPassword(auth, formatearEmailFicticio(user), pass);
+    mostrarNotificacion("¡Clase creada y sesión iniciada!", "exito");
   } catch (error) {
-    alert(error.code === "auth/email-already-in-use" ? "Ese nombre de clase ya está cogido." : "Error: " + error.message);
+    mostrarNotificacion(error.code === "auth/email-already-in-use" ? "Ese nombre de clase ya está cogido." : "Error: " + error.message, "error");
   }
 }
 
 async function iniciarSesion() {
   const user = document.getElementById("input-usuario").value;
   const pass = document.getElementById("input-password").value;
-  if (!user || !pass) return alert("Introduce usuario y contraseña.");
+  if (!user || !pass) return mostrarNotificacion("Introduce usuario y contraseña.", "aviso");
 
   try {
     await signInWithEmailAndPassword(auth, formatearEmailFicticio(user), pass);
   } catch (error) {
-    alert("Usuario o contraseña incorrectos.");
+    mostrarNotificacion("Usuario o contraseña incorrectos.", "error");
   }
 }
 
 async function guardarEnNube() {
   if (modoSoloLectura || !uidActual) {
-    if (!modoSoloLectura) alert("Inicia sesión o crea una clase arriba para guardar cambios.");
+    if (!modoSoloLectura) mostrarNotificacion("Inicia sesión o crea una clase arriba para guardar cambios.", "aviso");
     return;
   }
   await setDoc(doc(db, "calendarios", uidActual), datos);
@@ -424,7 +473,7 @@ function renderizarProximos7Dias() {
 
 function copiarParaWhatsApp() {
   const proximos = obtenerEventosProximos();
-  if (proximos.length === 0) return alert("No hay eventos en los próximos 7 días para copiar.");
+  if (proximos.length === 0) return mostrarNotificacion("No hay eventos en los próximos 7 días para copiar.", "aviso");
 
   let texto = `*📅 Próximos 7 días (${nombreUsuarioActual || "Clase"}):*\n`;
   proximos.forEach(ev => {
@@ -437,7 +486,9 @@ function copiarParaWhatsApp() {
     texto += `• *${d}/${m}* - [${circuloColor}${nombreAsig}] ${icono} ${ev.titulo} _(${ev.tipo})_\n`;
   });
 
-  navigator.clipboard.writeText(texto).then(() => alert("¡Copiado con formato WhatsApp!"));
+  navigator.clipboard.writeText(texto).then(() => {
+    mostrarNotificacion("¡Copiado con formato WhatsApp!", "exito");
+  });
 }
 
 // --- LEYENDA Y CONFIGURACIÓN ---
@@ -510,7 +561,7 @@ function renderizarLeyendaYConfig() {
 // --- MODALES (AÑADIR, EDITAR, ELIMINAR Y MENÚ DEL DÍA) ---
 function abrirModal(tipo, fechaPreseleccionada = "") {
   if (datos.asignaturas.length === 0) {
-    alert("Primero añade al menos una asignatura o módulo en 'Configuración'");
+    mostrarNotificacion("Primero añade al menos una asignatura o módulo en 'Configuración'.", "aviso");
     return;
   }
   eventoEditandoId = null;
@@ -638,7 +689,7 @@ function configurarEventosUI() {
     const urlBase = window.location.origin + window.location.pathname;
     const enlace = `${urlBase}?clase=${uidActual}`;
     navigator.clipboard.writeText(enlace).then(() => {
-      alert("¡Enlace de solo lectura copiado! Pásalo por el grupo de WhatsApp para que tus compañeros vean el calendario sin poder editarlo.");
+      mostrarNotificacion("¡Enlace de solo lectura copiado! Pásalo por el grupo de WhatsApp para que tus compañeros vean el calendario sin poder editarlo.", "exito", 5000);
     });
   };
 
@@ -674,13 +725,14 @@ function configurarEventosUI() {
 
   document.getElementById("btn-eliminar-evento-modal").onclick = async () => {
     if (!eventoEditandoId) return;
-    if (!confirm("¿Seguro que quieres eliminar este evento?")) return;
+    if (!(await pedirConfirmacion("¿Seguro que quieres eliminar este evento?"))) return;
 
     datos.eventos = datos.eventos.filter(e => e.id !== eventoEditandoId);
     eventoEditandoId = null;
     await guardarEnNube();
     document.getElementById("modal-evento").classList.add("oculto");
     renderizarTodo();
+    mostrarNotificacion("Evento eliminado correctamente.", "exito");
   };
 
   document.getElementById("form-evento").onsubmit = async (e) => {
@@ -693,6 +745,8 @@ function configurarEventosUI() {
       descripcion: document.getElementById("evento-descripcion").value.trim(),
       enlace: document.getElementById("evento-enlace").value.trim()
     };
+
+    const eraEdicion = Boolean(eventoEditandoId);
 
     if (eventoEditandoId) {
       const index = datos.eventos.findIndex(ev => ev.id === eventoEditandoId);
@@ -708,6 +762,7 @@ function configurarEventosUI() {
     e.target.reset();
     document.getElementById("modal-evento").classList.add("oculto");
     renderizarTodo();
+    mostrarNotificacion(eraEdicion ? "Evento actualizado." : "Evento añadido al calendario.", "exito");
   };
 
   document.getElementById("form-asignatura").onsubmit = async (e) => {
@@ -720,6 +775,7 @@ function configurarEventosUI() {
     await guardarEnNube();
     e.target.reset();
     renderizarTodo();
+    mostrarNotificacion("Asignatura añadida.", "exito");
   };
 
   document.getElementById("form-semana-examen").onsubmit = async (e) => {
@@ -731,6 +787,7 @@ function configurarEventosUI() {
     await guardarEnNube();
     e.target.reset();
     renderizarTodo();
+    mostrarNotificacion("Semana de exámenes marcada.", "exito");
   };
 
   document.getElementById("select-comunidad").onchange = async (e) => {
@@ -795,14 +852,14 @@ function configurarEventosUI() {
       const resultado = await respuesta.json();
 
       if (resultado.success) {
-        alert("¡Mensaje enviado correctamente! Gracias por tu feedback.");
+        mostrarNotificacion("¡Mensaje enviado correctamente! Gracias por tu feedback.", "exito");
         e.target.reset();
         cerrarModalFeedback();
       } else {
-        alert("No se pudo enviar el mensaje: " + (resultado.message || "Revisa la clave de Web3Forms."));
+        mostrarNotificacion("No se pudo enviar el mensaje: " + (resultado.message || "Revisa la clave de Web3Forms."), "error");
       }
     } catch (error) {
-      alert("Error de conexión al enviar el formulario.");
+      mostrarNotificacion("Error de conexión al enviar el formulario.", "error");
     } finally {
       btnEnviar.disabled = false;
       btnEnviar.textContent = "Enviar";

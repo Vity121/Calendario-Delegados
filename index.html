@@ -32,7 +32,8 @@
           <button id="btn-registro">Crear clase</button>
         </div>
         <p class="ayuda-login">
-          ¿Problemas para iniciar sesión? Haz click <a href="#" id="link-guia-login">aquí</a> para ver una guía de acceso
+          ¿Problemas para iniciar sesión? Haz click <a href="#" id="link-guia-login">aquí</a> para ver una guía de
+          acceso
         </p>
       </div>
 
@@ -255,15 +256,17 @@
         <button type="button" id="btn-cerrar-guia" class="btn-cerrar-x" title="Cerrar">✕</button>
       </div>
       <div class="guia-cuerpo">
-        <p>Para evitar que dos institutos o clases distintas coincidan al crear su cuenta, usa este formato para el usuario:</p>
-        
+        <p>Para evitar que dos institutos o clases distintas coincidan al crear su cuenta, usa este formato para el
+          usuario:</p>
+
         <div class="caja-formato-guia">
           <code>nombreinstituto_clase_diurnotardeonocturno</code>
         </div>
 
         <ul class="lista-guia-ejemplos">
           <li><strong>Instituto:</strong> nombre abreviado sin espacios ni tildes (ej. <code>iescervantes</code>).</li>
-          <li><strong>Clase:</strong> curso y grupo (ej. <code>2bacha</code>, <code>1dam</code>, <code>4esob</code>).</li>
+          <li><strong>Clase:</strong> curso y grupo (ej. <code>2bacha</code>, <code>1dam</code>, <code>4esob</code>).
+          </li>
           <li><strong>Turno:</strong> indica <code>diurno</code>, <code>tarde</code> o <code>nocturno</code>.</li>
         </ul>
 
@@ -275,13 +278,32 @@
         </div>
 
         <ul class="lista-guia-ejemplos">
-          <li><strong>Primer acceso (Crear clase):</strong> escribe el usuario y una contraseña de al menos <strong>6 caracteres</strong> y pulsa <strong>Crear clase</strong>.</li>
-          <li><strong>Siguientes accesos (Entrar):</strong> introduce los mismos datos y pulsa <strong>Entrar</strong>.</li>
-          <li><strong>Compañeros de clase:</strong> no necesitan usuario ni contraseña; entran desde el <strong>Enlace clase</strong> en modo solo lectura.</li>
+          <li><strong>Primer acceso (Crear clase):</strong> escribe el usuario y una contraseña de al menos <strong>6
+              caracteres</strong> y pulsa <strong>Crear clase</strong>.</li>
+          <li><strong>Siguientes accesos (Entrar):</strong> introduce los mismos datos y pulsa <strong>Entrar</strong>.
+          </li>
+          <li><strong>Compañeros de clase:</strong> no necesitan usuario ni contraseña; entran desde el <strong>Enlace
+              clase</strong> en modo solo lectura.</li>
         </ul>
       </div>
       <div class="modal-botones">
         <button type="button" id="btn-entendido-guia" class="btn-primario">Entendido</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- NOTIFICACIONES FLOTANTES (TOASTS) -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- MODAL DE CONFIRMACIÓN PERSONALIZADO -->
+  <div id="modal-confirm" class="modal oculto">
+    <div class="modal-contenido" style="max-width: 380px;">
+      <h3 id="confirm-titulo">Confirmar acción</h3>
+      <p id="confirm-mensaje" class="texto-ayuda" style="margin: 12px 0; font-size: 0.92rem; color: var(--text-main);">
+      </p>
+      <div class="modal-botones">
+        <button type="button" id="btn-confirm-cancelar">Cancelar</button>
+        <button type="button" id="btn-confirm-aceptar" class="btn-peligro">Eliminar</button>
       </div>
     </div>
   </div>
