@@ -753,4 +753,56 @@ function configurarEventosUI() {
     await guardarEnNube();
     renderizarCalendario();
   };
+
+  // --- MODAL FEEDBACK / CONTACTO ---
+  const modalFeedback = document.getElementById("modal-feedback");
+  const cerrarModalFeedback = () => modalFeedback.classList.add("oculto");
+
+  document.getElementById("link-abrir-feedback").onclick = (e) => {
+    e.preventDefault();
+    document.getElementById("form-feedback").reset();
+    modalFeedback.classList.remove("oculto");
+  };
+
+  document.getElementById("btn-cerrar-feedback").onclick = cerrarModalFeedback;
+  document.getElementById("btn-cancelar-feedback").onclick = cerrarModalFeedback;
+
+  document.getElementById("form-feedback").onsubmit = async (e) => {
+    e.preventDefault();
+    const btnEnviar = document.getElementById("btn-enviar-feedback");
+    const email = document.getElementById("feedback-email").value.trim();
+    const asunto = document.getElementById("feedback-asunto").value.trim();
+    const descripcion = document.getElementById("feedback-descripcion").value.trim();
+
+    btnEnviar.disabled = true;
+    btnEnviar.textContent = "Enviando...";
+
+    try {
+      const respuesta = await fetch("https://formsubmit.co/ajax/victorosuna114@gmail.com", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        },
+        body: JSON.stringify({
+          email: email,
+          _subject: `[Calendario Clase] ${asunto}`,
+          mensaje: descripcion
+        })
+      });
+
+      if (respuesta.ok) {
+        alert("¡Mensaje enviado correctamente! Gracias por tu feedback.");
+        e.target.reset();
+        cerrarModalFeedback();
+      } else {
+        alert("No se pudo enviar el mensaje. Inténtalo de nuevo más tarde.");
+      }
+    } catch (error) {
+      alert("Error de conexión al enviar el formulario.");
+    } finally {
+      btnEnviar.disabled = false;
+      btnEnviar.textContent = "Enviar";
+    }
+  };
 }
