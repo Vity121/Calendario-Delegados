@@ -119,14 +119,18 @@ function inicializarTema() {
 
 function aplicarTema(esOscuro) {
   const btnTema = document.getElementById("btn-tema");
+  const logoTiza = document.getElementById("logo-tiza");
+
   if (esOscuro) {
     document.body.classList.add("dark-mode");
     btnTema.innerHTML = ICONO_LUNA;
     btnTema.title = "Modo oscuro activo (clic para cambiar a claro)";
+    if (logoTiza) logoTiza.src = "logo-tiza-oscuro.png";
   } else {
     document.body.classList.remove("dark-mode");
     btnTema.innerHTML = ICONO_SOL;
     btnTema.title = "Modo claro activo (clic para cambiar a oscuro)";
+    if (logoTiza) logoTiza.src = "logo-tiza-claro.png";
   }
 }
 
