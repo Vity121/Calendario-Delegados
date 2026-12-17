@@ -1,12 +1,13 @@
 :root {
   --bg-body: #e9edf2;
   --bg-card: #f5f7fa;
-  --bg-topbar: #eef4fc;
+  --bg-topbar: #1f4037;
   --bg-control: #e2e8f0;
   --text-main: #1e293b;
   --text-muted: #526071;
   --border-color: #cbd5e1;
-  --accent: #2563eb;
+  --calendar-border: #111111;
+  --accent: #244a3f;
   --exam-week-bg: rgba(245, 158, 11, 0.24);
   --festivo-bg: rgba(239, 68, 68, 0.14);
   --festivo-text: #dc2626;
@@ -21,6 +22,7 @@ body.dark-mode {
   --text-main: #f1f5f9;
   --text-muted: #94a3b8;
   --border-color: #334155;
+  --calendar-border: #334155;
   --accent: #3b82f6;
   --exam-week-bg: rgba(245, 158, 11, 0.28);
   --festivo-bg: rgba(239, 68, 68, 0.20);
@@ -52,9 +54,18 @@ body {
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   padding: 10px 16px;
-  background: var(--bg-topbar);
-  border-bottom: 1px solid var(--border-color);
+  background-color: var(--bg-topbar);
+  background-image: linear-gradient(180deg, #244a3f 0%, #19352d 100%);
+  color: #f4f1ea;
+  border-bottom: 3px solid #122620;
   gap: 12px;
+}
+
+body.dark-mode .topbar {
+  background-color: var(--bg-topbar);
+  background-image: none;
+  color: var(--text-main);
+  border-bottom: 1px solid var(--border-color);
 }
 
 .topbar-left {
@@ -71,6 +82,11 @@ body {
   display: block;
   transform: scale(2.4);
   transform-origin: left center;
+  filter: invert(1) brightness(1.1);
+}
+
+body.dark-mode .logo-topbar {
+  filter: none;
 }
 
 .topbar-center {
@@ -97,19 +113,68 @@ body {
 
 .ayuda-login {
   font-size: 0.74rem;
-  color: var(--text-muted);
+  color: #e8e2d5;
   text-align: right;
   line-height: 1.3;
 }
 
 .ayuda-login a {
-  color: var(--accent);
+  color: #ffffff;
   font-weight: 600;
   text-decoration: underline;
 }
 
 .ayuda-login a:hover {
   opacity: 0.85;
+}
+
+body.dark-mode .ayuda-login {
+  color: var(--text-muted);
+}
+
+body.dark-mode .ayuda-login a {
+  color: var(--accent);
+}
+
+/* Contraste de inputs, botones y pestañas en la barra pizarra (modo claro) */
+body:not(.dark-mode) .topbar input {
+  background: #f4f1ea;
+  border-color: #122620;
+  color: #1a1a1a;
+}
+
+body:not(.dark-mode) .topbar .tab-btn {
+  background: rgba(255, 255, 255, 0.12);
+  color: #f4f1ea;
+  border-color: rgba(244, 241, 234, 0.4);
+}
+
+body:not(.dark-mode) .topbar .tab-btn.active {
+  background: #f4f1ea;
+  color: #19352d;
+  border-color: #f4f1ea;
+  font-weight: 700;
+}
+
+body:not(.dark-mode) .topbar .btn-icono,
+body:not(.dark-mode) .topbar #btn-login,
+body:not(.dark-mode) .topbar #btn-registro,
+body:not(.dark-mode) .topbar #btn-compartir-clase,
+body:not(.dark-mode) .topbar #btn-logout,
+body:not(.dark-mode) .topbar #btn-salir-lectura {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(244, 241, 234, 0.45);
+  color: #f4f1ea;
+}
+
+body:not(.dark-mode) .topbar .badge-usuario {
+  color: #f4f1ea;
+}
+
+body:not(.dark-mode) .topbar .badge-readonly {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(244, 241, 234, 0.35);
+  color: #f4f1ea;
 }
 
 /* Login alineado en una única línea horizontal en PC */
@@ -147,7 +212,10 @@ body {
     width: 100%;
     justify-content: center;
     padding-top: 6px;
-    border-top: 1px solid var(--border-color);
+    border-top: 1px solid rgba(244, 241, 234, 0.25);
+  }
+  body.dark-mode .topbar-center {
+    border-top-color: var(--border-color);
   }
 }
 
@@ -158,9 +226,6 @@ body {
   .logo-topbar {
     height: 30px;
     transform: scale(1.7);
-  }
-  .logo-topbar {
-    height: 30px;
   }
   .topbar-right {
     width: 100%;
@@ -248,10 +313,10 @@ button:hover { opacity: 0.88; }
   .layout-principal { grid-template-columns: minmax(0, 1fr); gap: 14px; }
 }
 
-/* Calendario con columnas rígidas minmax(0, 1fr) */
+/* Calendario con columnas rígidas minmax(0, 1fr) y bordes negros en modo claro */
 .calendario-contenedor {
   background: var(--bg-card);
-  border: 1px solid var(--border-color);
+  border: 1px solid var(--calendar-border);
   border-radius: 8px;
   padding: 14px;
   min-width: 0;
@@ -276,12 +341,12 @@ button:hover { opacity: 0.88; }
   text-align: center;
   font-weight: bold;
   padding: 8px 0;
-  border-bottom: 1px solid var(--border-color);
+  border-bottom: 1px solid var(--calendar-border);
 }
 
 .celda-dia {
   min-height: 98px;
-  border: 1px solid var(--border-color);
+  border: 1px solid var(--calendar-border);
   padding: 4px;
   display: flex;
   flex-direction: column;
@@ -669,24 +734,36 @@ button:hover { opacity: 0.88; }
   }
 }
 
-/* Footer */
+/* Footer estilo pizarra verde antigua en modo claro */
 .footer-web {
   width: 100%;
   text-align: center;
   padding: 16px 20px;
   font-size: 0.85rem;
-  color: var(--text-muted);
-  border-top: 1px solid var(--border-color);
-  background: var(--bg-topbar);
+  color: #e8e2d5;
+  border-top: 3px solid #122620;
+  background-color: var(--bg-topbar);
+  background-image: linear-gradient(180deg, #244a3f 0%, #19352d 100%);
   margin-top: auto;
 }
 
 .footer-web a {
-  color: var(--accent);
+  color: #ffffff;
   font-weight: 600;
   text-decoration: underline;
 }
 
 .footer-web a:hover {
   opacity: 0.85;
+}
+
+body.dark-mode .footer-web {
+  color: var(--text-muted);
+  border-top: 1px solid var(--border-color);
+  background-color: var(--bg-topbar);
+  background-image: none;
+}
+
+body.dark-mode .footer-web a {
+  color: var(--accent);
 }
