@@ -563,7 +563,7 @@ function renderizarLeyendaYConfig() {
 }
 
 // --- MODALES (AÑADIR, EDITAR, ELIMINAR Y MENÚ DEL DÍA) ---
-function abrirModal(tipo, fechaPreseleccionada = "") {
+function abrirModal(tipo = "entrega", fechaPreseleccionada = "") {
   if (datos.asignaturas.length === 0) {
     mostrarNotificacion("Primero añade al menos una asignatura o módulo en 'Configuración'.", "aviso");
     return;
@@ -572,7 +572,7 @@ function abrirModal(tipo, fechaPreseleccionada = "") {
   document.getElementById("form-evento").reset();
   document.getElementById("evento-tipo").value = tipo;
   document.getElementById("evento-fecha").value = fechaPreseleccionada;
-  document.getElementById("modal-titulo").textContent = tipo === "entrega" ? "Añadir Entrega / Tarea" : "Añadir Examen";
+  document.getElementById("modal-titulo").textContent = "Añadir Evento";
   document.getElementById("btn-eliminar-evento-modal").classList.add("oculto");
   document.getElementById("modal-evento").classList.remove("oculto");
 }
@@ -716,8 +716,7 @@ function configurarEventosUI() {
 
   document.getElementById("btn-copiar-wa").onclick = copiarParaWhatsApp;
 
-  document.getElementById("btn-abrir-entrega").onclick = () => abrirModal("entrega");
-  document.getElementById("btn-abrir-examen").onclick = () => abrirModal("examen");
+  document.getElementById("btn-abrir-evento").onclick = () => abrirModal("entrega");
   document.getElementById("btn-cerrar-modal").onclick = () => document.getElementById("modal-evento").classList.add("oculto");
   document.getElementById("btn-cerrar-detalle").onclick = () => document.getElementById("modal-detalle-dia").classList.add("oculto");
   document.getElementById("btn-cerrar-detalle-footer").onclick = () => document.getElementById("modal-detalle-dia").classList.add("oculto");

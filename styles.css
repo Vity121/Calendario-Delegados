@@ -489,7 +489,20 @@ button:hover { opacity: 0.88; }
 /* Configuración y Modales */
 .config-contenedor { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
 .config-columna { display: flex; flex-direction: column; gap: 12px; margin-top: 10px; }
-.config-columna label { display: flex; flex-direction: column; gap: 4px; font-size: 0.9rem; font-weight: 500; }
+.config-columna label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  padding-left: 6px; /* Alineado con el fin del border-radius de 6px del input */
+}
+.config-columna label input,
+.config-columna label select,
+.config-columna label textarea {
+  margin-left: -6px;
+  width: calc(100% + 6px);
+}
 .form-inline { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; align-items: center; }
 
 .modal {
@@ -502,7 +515,20 @@ button:hover { opacity: 0.88; }
   max-height: 90vh; overflow-y: auto;
 }
 .modal-contenido form { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
-.modal-contenido label { display: flex; flex-direction: column; gap: 4px; font-size: 0.9rem; font-weight: 500; }
+.modal-contenido label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  padding-left: 6px; /* Alineado con el fin del border-radius de 6px del input */
+}
+.modal-contenido label input,
+.modal-contenido label select,
+.modal-contenido label textarea {
+  margin-left: -6px;
+  width: calc(100% + 6px);
+}
 .modal-botones { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
 
 .modal-botones-split {
