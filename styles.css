@@ -767,3 +767,44 @@ body.dark-mode .footer-web {
 body.dark-mode .footer-web a {
   color: var(--accent);
 }
+
+/* =========================================================
+   Modales: mismo margen en icono "v" y calendario visible en oscuro
+   ========================================================= */
+
+/* Flecha "v" personalizada en los <select> con margen derecho de 10px */
+.modal-contenido select {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  padding-right: 32px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%231e293b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 14px;
+}
+
+/* Color claro de la flecha "v" en modo oscuro */
+body.dark-mode .modal-contenido select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23f1f5f9' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+}
+
+/* Alinear el icono nativo del calendario a la misma distancia */
+.modal-contenido input[type="date"] {
+  padding-right: 10px;
+}
+
+.modal-contenido input[type="date"]::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  margin-right: 0;
+  opacity: 0.85;
+}
+
+.modal-contenido input[type="date"]::-webkit-calendar-picker-indicator:hover {
+  opacity: 1;
+}
+
+/* Icono del calendario en color blanco/claro en modo oscuro */
+body.dark-mode input[type="date"]::-webkit-calendar-picker-indicator {
+  filter: invert(1) brightness(1.1);
+}
