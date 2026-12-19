@@ -753,6 +753,16 @@ function configurarEventosUI() {
   document.getElementById("btn-registro").onclick = registrarUsuario;
   document.getElementById("btn-logout").onclick = () => signOut(auth);
 
+  // Permitir hacer login pulsando Intro (Enter) en usuario o contraseña
+  const manejarEnterLogin = (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      iniciarSesion();
+    }
+  };
+  document.getElementById("input-usuario").addEventListener("keydown", manejarEnterLogin);
+  document.getElementById("input-password").addEventListener("keydown", manejarEnterLogin);
+
   document.getElementById("btn-compartir-clase").onclick = () => {
     if (!uidActual) return;
     const urlBase = window.location.origin + window.location.pathname;
