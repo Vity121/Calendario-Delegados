@@ -309,6 +309,20 @@ body.dark-mode .tab-btn:not(.active) {
   flex-shrink: 0;
 }
 
+/* Alinear icono y texto en horizontal y mantener la misma altura que Salir */
+#btn-compartir-clase {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+/* Icono blanco para el botón Enlace clase en ambos modos */
+#btn-compartir-clase .icono-tab {
+  filter: invert(1) brightness(1.1);
+}
+
 /* Icono blanco por defecto en modo oscuro (tanto activo como inactivo) */
 body.dark-mode .icono-tab {
   filter: invert(1) brightness(1.1);
