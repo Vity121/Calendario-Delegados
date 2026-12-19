@@ -582,24 +582,26 @@ body:not(.dark-mode) .tab-btn.active .icono-tab {
 /* Etiqueta agrupada cuando hay más de 3 eventos en un día (texto + puntos de colores debajo) */
 .etiqueta-evento-grupo {
   flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  gap: 4px;
-  padding: 4px;
+  gap: 2px;
+  padding: 2px 4px 5px 4px; /* Un poco más de aire abajo */
   background-color: var(--bg-control);
   color: var(--text-main);
   border: 1px solid var(--border-color);
   border-radius: 6px;
   width: 100%;
   white-space: normal;
+  overflow: hidden;
 }
 
 .grupo-texto {
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   font-weight: 700;
-  line-height: 1.1;
+  line-height: 1;
 }
 
 .grupo-puntos {
@@ -608,11 +610,12 @@ body:not(.dark-mode) .tab-btn.active .icono-tab {
   justify-content: center;
   align-items: center;
   gap: 4px;
+  line-height: 1;
 }
 
 .grupo-punto {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
   flex-shrink: 0;
 }
@@ -1262,17 +1265,18 @@ body.dark-mode #modal-detalle-dia #btn-cerrar-detalle-footer {
   }
 }
 
-/* Footer estilo pizarra verde antigua en modo claro */
+/* Footer compacto estilo pizarra verde antigua en modo claro */
 .footer-web {
   width: 100%;
   text-align: center;
-  padding: 16px 20px;
-  font-size: 0.85rem;
+  padding: 6px 16px;
+  font-size: 0.78rem;
   color: #e8e2d5;
-  border-top: 3px solid #122620;
+  border-top: 2px solid #122620;
   background-color: var(--bg-topbar);
   background-image: linear-gradient(180deg, #244a3f 0%, #19352d 100%);
   margin-top: auto;
+  flex-shrink: 0;
 }
 
 .footer-web a {
@@ -1359,4 +1363,98 @@ body.dark-mode input[type="date"]::-webkit-calendar-picker-indicator {
   background: var(--accent);
   color: #ffffff;
   border-color: var(--accent);
+}
+
+/* =========================================================
+   Desktop (> 880px): app ajustada al 100vh sin scroll global
+   ========================================================= */
+@media (min-width: 881px) {
+  html,
+  body {
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  .vista {
+    padding: 12px 16px;
+  }
+
+  .vista.active {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  /* Vista de configuración con su propio scroll interno si hace falta */
+  #vista-config.active {
+    overflow-y: auto;
+  }
+
+  .layout-principal {
+    flex: 1;
+    min-height: 0;
+    height: 100%;
+    align-items: stretch;
+  }
+
+  /* Calendario adaptado al alto disponible */
+  .calendario-contenedor {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .grid-calendario {
+    flex: 1;
+    min-height: 0;
+    grid-auto-rows: minmax(0, 1fr);
+  }
+
+  .celda-dia {
+    min-height: 0;
+  }
+
+  /* Panel lateral: botones fijos + Próximos 7 días + Leyenda */
+  .panel-lateral {
+    min-height: 0;
+    height: 100%;
+    overflow: hidden;
+    gap: 12px;
+  }
+
+  .acciones-rapidas {
+    flex: 0 0 auto;
+  }
+
+  .panel-lateral .caja-lateral {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+    padding: 12px;
+  }
+
+  /* Próximos 7 días (2.º hijo de .panel-lateral) */
+  .panel-lateral > .caja-lateral:nth-child(2) {
+    flex: 52 1 0%;
+  }
+
+  /* Leyenda (3.º hijo de .panel-lateral) — arranca aprox. a la altura del día 27 */
+  .panel-lateral > .caja-lateral:nth-child(3) {
+    flex: 48 1 0%;
+  }
+
+  /* Scroll interno solo en las listas */
+  .panel-lateral .lista-eventos,
+  .panel-lateral .lista-leyenda {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding-right: 4px;
+    margin-top: 6px;
+  }
 }
