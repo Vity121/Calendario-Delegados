@@ -607,6 +607,75 @@ button:hover { opacity: 0.88; }
 }
 .modal-botones-derecha { display: flex; gap: 8px; margin-left: auto; }
 
+/* Mismo tamaño para los botones Cancelar y Guardar en el modal de evento */
+#modal-evento .modal-botones-derecha button {
+  flex: 1;
+  min-width: 96px;
+  text-align: center;
+}
+
+/* Mismo tamaño exacto (ancho y alto) para Eliminar, Cancelar y Guardar en el modal de evento */
+#modal-evento .modal-botones-split button {
+  min-width: 96px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  border: 1px solid var(--border-color);
+  text-align: center;
+}
+
+#modal-evento .modal-botones-split .btn-peligro {
+  border-color: #dc2626;
+}
+
+#modal-evento .modal-botones-split .btn-primario {
+  border-color: var(--accent);
+}
+
+/* Botón Cancelar con el mismo peso visual que Eliminar y Guardar */
+#modal-evento #btn-cerrar-modal {
+  background-color: #cbd5e1;
+  color: #1e293b;
+  border-color: #cbd5e1;
+  font-weight: 600;
+}
+
+body.dark-mode #modal-evento #btn-cerrar-modal {
+  background-color: #334155;
+  color: #f1f5f9;
+  border-color: #334155;
+}
+
+/* Mismo alto y peso visual para los botones del pie en el modal de detalle del día */
+#modal-detalle-dia .modal-botones-split button {
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  border: 1px solid var(--border-color);
+  padding: 0 14px;
+  font-weight: 600;
+}
+
+#modal-detalle-dia #btn-anadir-desde-detalle {
+  border-color: var(--accent);
+}
+
+#modal-detalle-dia #btn-cerrar-detalle-footer {
+  background-color: #cbd5e1;
+  color: #1e293b;
+  border-color: #cbd5e1;
+}
+
+body.dark-mode #modal-detalle-dia #btn-cerrar-detalle-footer {
+  background-color: #334155;
+  color: #f1f5f9;
+  border-color: #334155;
+}
+
 .btn-peligro {
   background-color: #dc2626;
   color: #ffffff;
