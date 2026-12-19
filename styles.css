@@ -383,6 +383,44 @@ button:hover { opacity: 0.88; }
   text-overflow: ellipsis;
 }
 
+/* Etiqueta agrupada cuando hay más de 3 eventos en un día (texto + puntos de colores debajo) */
+.etiqueta-evento-grupo {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  background-color: var(--bg-control);
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  width: 100%;
+  white-space: normal;
+}
+
+.grupo-texto {
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.grupo-puntos {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+}
+
+.grupo-punto {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
 /* Panel Lateral */
 .panel-lateral { display: flex; flex-direction: column; gap: 16px; }
 .acciones-rapidas {
@@ -479,6 +517,19 @@ button:hover { opacity: 0.88; }
     padding: 2px 1px;
     letter-spacing: 0.2px;
   }
+
+  .etiqueta-evento-grupo {
+    padding: 3px 2px;
+    gap: 3px;
+  }
+  .grupo-texto {
+    font-size: 0.68rem;
+  }
+  .grupo-punto {
+    width: 5px;
+    height: 5px;
+  }
+
   .etiqueta-festivo {
     font-size: 0.68rem;
     text-align: center;

@@ -394,33 +394,85 @@ function renderizarCalendario() {
       celda.innerHTML += `<span class="etiqueta-festivo" title="${motivoFestivo}">${movil ? "FES" : motivoFestivo}</span>`;
     }
 
-    // Tareas y exámenes: en móvil "EN" / "EX", en PC "Entrega" / "Examen"
+    // Tareas y exámenes: agrupados si hay más de 3 eventos en el mismo día
     const eventosDia = datos.eventos.filter(e => e.fecha === fechaISO);
-    eventosDia.forEach(ev => {
-      const asig = datos.asignaturas.find(a => a.id === ev.asignaturaId);
-      const colorFondo = asig ? asig.color : "#64748b";
-      const badge = document.createElement("div");
-      badge.className = "etiqueta-evento";
-      badge.style.backgroundColor = colorFondo;
-      badge.style.color = obtenerColorTextoContraste(colorFondo);
 
-      if (movil) {
-        badge.textContent = ev.tipo === "examen" ? "EX" : "EN";
-      } else {
-        badge.textContent = ev.tipo === "examen" ? "Examen" : "Entrega";
-      }
-      badge.title = `${asig ? asig.nombre : "General"} - ${ev.titulo}`;
-      
-      badge.onclick = (e) => {
-        e.stopPropagation();
-        if (!modoSoloLectura) {
-          abrirModalEditar(ev.id);
-        } else {
+    if (eventosDia.length > 3) {
+      const entregasDia = eventosDia.filter(e => e.tipo !== "examen");
+      const examenesDia = eventosDia.filter(e => e.tipo === "examen");
+
+      const crearBadgeGrupo = (lista, etiquetaPC, etiquetaMovil) => {
+        if (lista.length === 0) return;
+
+        // Colores únicos de las asignaturas que tienen este tipo de evento ese día
+        const coloresUnicos = [...new Set(lista.map(ev => {
+          const asig = datos.asignaturas.find(a => a.id === ev.asignaturaId);
+          return asig ? asig.color : "#64748b";
+        }))];
+
+        const badge = document.createElement("div");
+        badge.className = "etiqueta-evento etiqueta-evento-grupo";
+        badge.title = lista.map(ev => {
+          const asig = datos.asignaturas.find(a => a.id === ev.asignaturaId);
+          return `${asig ? asig.nombre : "General"} - ${ev.titulo}`;
+        }).join("\n");
+
+        const texto = document.createElement("span");
+        texto.className = "grupo-texto";
+        texto.textContent = movil
+          ? `${etiquetaMovil} (${lista.length})`
+          : `${etiquetaPC} (${lista.length})`;
+
+        const puntos = document.createElement("div");
+        puntos.className = "grupo-puntos";
+        coloresUnicos.forEach(color => {
+          const punto = document.createElement("span");
+          punto.className = "grupo-punto";
+          punto.style.backgroundColor = color;
+          puntos.appendChild(punto);
+        });
+
+        badge.appendChild(texto);
+        badge.appendChild(puntos);
+
+        badge.onclick = (e) => {
+          e.stopPropagation();
           abrirDetalleDia(fechaISO);
-        }
+        };
+
+        celda.appendChild(badge);
       };
-      celda.appendChild(badge);
-    });
+
+      crearBadgeGrupo(entregasDia, "Entregas", "EN");
+      crearBadgeGrupo(examenesDia, "Exámenes", "EX");
+    } else {
+      // Comportamiento normal (1 a 3 eventos)
+      eventosDia.forEach(ev => {
+        const asig = datos.asignaturas.find(a => a.id === ev.asignaturaId);
+        const colorFondo = asig ? asig.color : "#64748b";
+        const badge = document.createElement("div");
+        badge.className = "etiqueta-evento";
+        badge.style.backgroundColor = colorFondo;
+        badge.style.color = obtenerColorTextoContraste(colorFondo);
+
+        if (movil) {
+          badge.textContent = ev.tipo === "examen" ? "EX" : "EN";
+        } else {
+          badge.textContent = ev.tipo === "examen" ? "Examen" : "Entrega";
+        }
+        badge.title = `${asig ? asig.nombre : "General"} - ${ev.titulo}`;
+
+        badge.onclick = (e) => {
+          e.stopPropagation();
+          if (!modoSoloLectura) {
+            abrirModalEditar(ev.id);
+          } else {
+            abrirDetalleDia(fechaISO);
+          }
+        };
+        celda.appendChild(badge);
+      });
+    }
 
     celda.onclick = () => {
       if (eventosDia.length > 0 || (modoSoloLectura && motivoFestivo)) {
