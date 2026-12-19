@@ -524,8 +524,13 @@ function renderizarProximos7Dias() {
     const colorReal = asig ? asig.color : "#64748b";
     const nombreAsig = asig ? asig.nombre : "General";
 
+    const tieneEnlace = ev.enlace && ev.enlace.trim() !== "";
+    const htmlEnlace = tieneEnlace
+      ? ` <a href="${ev.enlace.trim()}" target="_blank" rel="noopener noreferrer" class="enlace-proximo" title="${ev.enlace.trim()}">Enlace ↗</a>`
+      : "";
+
     const li = document.createElement("li");
-    li.innerHTML = `<strong>${d}/${m}</strong> - [<span class="mini-dot" style="background:${colorReal}"></span>${nombreAsig}] ${ev.titulo} <em>(${ev.tipo})</em>`;
+    li.innerHTML = `<strong>${d}/${m}</strong> - [<span class="mini-dot" style="background:${colorReal}"></span>${nombreAsig}] ${ev.titulo} <em>(${ev.tipo})</em>${htmlEnlace}`;
     lista.appendChild(li);
   });
 }
@@ -542,8 +547,14 @@ function copiarParaWhatsApp() {
     const circuloColor = asig ? obtenerEmojiColorCercano(asig.color) : "⚪";
     const nombreAsig = asig ? asig.nombre : "General";
 
-    texto += `• *${d}/${m}* - [${circuloColor}${nombreAsig}] ${icono} ${ev.titulo} _(${ev.tipo})_\n`;
+    const marcaEnlace = (ev.enlace && ev.enlace.trim() !== "") ? " 🔗" : "";
+    texto += `• *${d}/${m}* - [${circuloColor}${nombreAsig}] ${icono} ${ev.titulo} _(${ev.tipo})_${marcaEnlace}\n`;
   });
+
+  if (uidActual) {
+    const urlBase = window.location.origin + window.location.pathname;
+    texto += `\n📌 *Ver enlaces y detalles:* ${urlBase}?clase=${uidActual}`;
+  }
 
   navigator.clipboard.writeText(texto).then(() => {
     mostrarNotificacion("¡Copiado con formato WhatsApp!", "exito");

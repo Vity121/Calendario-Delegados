@@ -1336,3 +1336,27 @@ body.dark-mode .modal-contenido select {
 body.dark-mode input[type="date"]::-webkit-calendar-picker-indicator {
   filter: invert(1) brightness(1.1);
 }
+
+/* Etiqueta de enlace discreta dentro de Próximos 7 días */
+.enlace-proximo {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: 4px;
+  padding: 1px 6px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--bg-control);
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  text-decoration: none;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.enlace-proximo:hover {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+}
