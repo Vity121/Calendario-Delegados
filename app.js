@@ -373,8 +373,11 @@ function renderizarCalendario() {
     const celda = document.createElement("div");
     celda.className = "celda-dia";
 
+    const diaSemana = new Date(year, month, dia).getDay(); // 0 = Domingo, 6 = Sábado
+    const esFinDeSemana = diaSemana === 0 || diaSemana === 6;
+
     if (fechaISO === hoyISO) celda.classList.add("dia-hoy");
-    if (datos.semanasExamenes.some(s => fechaISO >= s.inicio && fechaISO <= s.fin)) {
+    if (!esFinDeSemana && datos.semanasExamenes.some(s => fechaISO >= s.inicio && fechaISO <= s.fin)) {
       celda.classList.add("semana-examen");
     }
 
