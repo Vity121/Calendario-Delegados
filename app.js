@@ -426,7 +426,7 @@ function renderizarCalendario() {
       if (eventosDia.length > 0 || (modoSoloLectura && motivoFestivo)) {
         abrirDetalleDia(fechaISO);
       } else if (!modoSoloLectura) {
-        abrirModal("entrega", fechaISO);
+        abrirModal("", fechaISO);
       }
     };
 
@@ -504,7 +504,8 @@ function renderizarLeyendaYConfig() {
 
   leyenda.innerHTML = "";
   configAsig.innerHTML = "";
-  selectAsig.innerHTML = "";
+  const textoOpcionVacia = datos.etapa === "fp" ? "Elige un módulo" : "Elige una materia";
+  selectAsig.innerHTML = `<option value="" disabled selected>${textoOpcionVacia}</option>`;
   configSemanas.innerHTML = "";
 
   datos.asignaturas.forEach(asig => {
@@ -563,7 +564,7 @@ function renderizarLeyendaYConfig() {
 }
 
 // --- MODALES (AÑADIR, EDITAR, ELIMINAR Y MENÚ DEL DÍA) ---
-function abrirModal(tipo = "entrega", fechaPreseleccionada = "") {
+function abrirModal(tipo = "", fechaPreseleccionada = "") {
   if (datos.asignaturas.length === 0) {
     mostrarNotificacion("Primero añade al menos una asignatura o módulo en 'Configuración'.", "aviso");
     return;
@@ -571,8 +572,17 @@ function abrirModal(tipo = "entrega", fechaPreseleccionada = "") {
   eventoEditandoId = null;
   document.getElementById("form-evento").reset();
   document.getElementById("evento-tipo").value = tipo;
+  document.getElementById("evento-asignatura").value = "";
   document.getElementById("evento-fecha").value = fechaPreseleccionada;
-  document.getElementById("modal-titulo").textContent = "Añadir Evento";
+
+  if (tipo === "entrega") {
+    document.getElementById("modal-titulo").textContent = "Añadir Entrega";
+  } else if (tipo === "examen") {
+    document.getElementById("modal-titulo").textContent = "Añadir Examen";
+  } else {
+    document.getElementById("modal-titulo").textContent = "Añadir Evento";
+  }
+
   document.getElementById("btn-eliminar-evento-modal").classList.add("oculto");
   document.getElementById("modal-evento").classList.remove("oculto");
 }
@@ -716,14 +726,16 @@ function configurarEventosUI() {
 
   document.getElementById("btn-copiar-wa").onclick = copiarParaWhatsApp;
 
-  document.getElementById("btn-abrir-evento").onclick = () => abrirModal("entrega");
+  document.getElementById("btn-abrir-entrega").onclick = () => abrirModal("entrega");
+  document.getElementById("btn-abrir-examen").onclick = () => abrirModal("examen");
+  document.getElementById("btn-abrir-evento").onclick = () => abrirModal("");
   document.getElementById("btn-cerrar-modal").onclick = () => document.getElementById("modal-evento").classList.add("oculto");
   document.getElementById("btn-cerrar-detalle").onclick = () => document.getElementById("modal-detalle-dia").classList.add("oculto");
   document.getElementById("btn-cerrar-detalle-footer").onclick = () => document.getElementById("modal-detalle-dia").classList.add("oculto");
 
   document.getElementById("btn-anadir-desde-detalle").onclick = () => {
     document.getElementById("modal-detalle-dia").classList.add("oculto");
-    abrirModal("entrega", fechaDetalleActual);
+    abrirModal("", fechaDetalleActual);
   };
 
   document.getElementById("btn-eliminar-evento-modal").onclick = async () => {
@@ -740,11 +752,23 @@ function configurarEventosUI() {
 
   document.getElementById("form-evento").onsubmit = async (e) => {
     e.preventDefault();
+    const tipo = document.getElementById("evento-tipo").value;
+    const asignaturaValor = document.getElementById("evento-asignatura").value;
+
+    if (!tipo) {
+      mostrarNotificacion("Elige un tipo de evento antes de guardar.", "aviso");
+      return;
+    }
+    if (!asignaturaValor) {
+      mostrarNotificacion(datos.etapa === "fp" ? "Elige un módulo antes de guardar." : "Elige una materia antes de guardar.", "aviso");
+      return;
+    }
+
     const datosFormulario = {
-      tipo: document.getElementById("evento-tipo").value,
+      tipo: tipo,
       titulo: document.getElementById("evento-titulo").value,
       fecha: document.getElementById("evento-fecha").value,
-      asignaturaId: Number(document.getElementById("evento-asignatura").value),
+      asignaturaId: Number(asignaturaValor),
       descripcion: document.getElementById("evento-descripcion").value.trim(),
       enlace: document.getElementById("evento-enlace").value.trim()
     };
@@ -804,7 +828,7 @@ function configurarEventosUI() {
   document.getElementById("select-etapa").onchange = async (e) => {
     datos.etapa = e.target.value;
     await guardarEnNube();
-    renderizarCalendario();
+    renderizarTodo();
   };
 
   document.getElementById("select-municipio").onchange = async (e) => {

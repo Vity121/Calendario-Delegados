@@ -86,6 +86,8 @@
       <aside class="panel-lateral">
         <div class="acciones-rapidas" id="acciones-delegado">
           <button id="btn-abrir-evento" class="btn-accion">Añadir evento</button>
+          <button id="btn-abrir-entrega" class="btn-accion">Añadir entrega</button>
+          <button id="btn-abrir-examen" class="btn-accion">Añadir examen</button>
         </div>
 
         <div class="caja-lateral">
@@ -169,7 +171,8 @@
       <h3 id="modal-titulo">Añadir Evento</h3>
       <form id="form-evento">
         <label>Tipo:
-          <select id="evento-tipo">
+          <select id="evento-tipo" required>
+            <option value="" disabled selected>Elige un tipo de evento</option>
             <option value="entrega">Entrega / Deberes / Práctica</option>
             <option value="examen">Examen</option>
           </select>
