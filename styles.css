@@ -387,8 +387,13 @@ body:not(.dark-mode) .tab-btn.active .icono-tab {
   gap: 8px;
 }
 .nav-mes { display: flex; gap: 6px; }
-.ayuda-clic { font-size: 0.8rem; color: var(--text-muted); }
-
+.ayuda-clic {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
 .dias-semana, .grid-calendario {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
