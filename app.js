@@ -259,7 +259,7 @@ onAuthStateChanged(auth, async (user) => {
     authBox.classList.add("oculto");
     loggedBox.classList.remove("oculto");
     tabConfigBtn.classList.remove("oculto");
-    document.getElementById("usuario-actual").textContent = `@${nombreUsuarioActual}`;
+    document.getElementById("usuario-actual").textContent = `${nombreUsuarioActual}`;
 
     const docSnap = await getDoc(doc(db, "calendarios", uidActual));
     if (docSnap.exists()) {

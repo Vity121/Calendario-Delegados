@@ -339,7 +339,15 @@ body:not(.dark-mode) .tab-btn.active .icono-tab {
 }
 
 .tab-btn.active, .btn-primario { background: var(--accent); color: white; border-color: var(--accent); }
-.badge-usuario { font-weight: bold; color: var(--accent); margin-right: 4px; font-size: 0.9rem; }
+.badge-usuario {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.badge-usuario .icono-tab {
+  filter: invert(1) brightness(1.1);
+}
 .badge-readonly { font-weight: 600; color: var(--text-muted); background: var(--bg-control); padding: 4px 8px; border-radius: 6px; border: 1px solid var(--border-color); font-size: 0.85rem; }
 
 /* Botón WhatsApp con icono SVG */
