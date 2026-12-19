@@ -348,7 +348,27 @@ body:not(.dark-mode) .tab-btn.active .icono-tab {
 .badge-usuario .icono-tab {
   filter: invert(1) brightness(1.1);
 }
-.badge-readonly { font-weight: 600; color: var(--text-muted); background: var(--bg-control); padding: 4px 8px; border-radius: 6px; border: 1px solid var(--border-color); font-size: 0.85rem; }
+
+/* Misma altura exacta (36px) y alineación para Solo lectura y Soy delegado (ancho natural) */
+.badge-readonly,
+#btn-salir-lectura {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  padding: 0 12px;
+  box-sizing: border-box;
+  white-space: nowrap;
+  font-size: 0.88rem;
+  font-weight: 600;
+  border-radius: 6px;
+}
+
+.badge-readonly {
+  color: var(--text-muted);
+  background: var(--bg-control);
+  border: 1px solid var(--border-color);
+}
 
 /* Botón WhatsApp con icono SVG */
 .btn-whatsapp {
