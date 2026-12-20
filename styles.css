@@ -1509,3 +1509,16 @@ body.dark-mode input[type="date"]::-webkit-calendar-picker-indicator {
   justify-content: center;
   font-weight: 600;
 }
+
+.grecaptcha-badge { visibility: hidden; }
+
+.recaptcha-notice {
+  font-size: 11px;
+  color: #94a3b8;
+  text-align: center;
+  margin-top: 8px;
+}
+.recaptcha-notice a {
+  color: #60a5fa;
+  text-decoration: underline;
+}

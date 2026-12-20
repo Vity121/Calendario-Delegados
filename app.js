@@ -7,7 +7,7 @@ import {
   signOut, 
   onAuthStateChanged 
 } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
-
+import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app-check.js";
 // =========================================================================
 // 1. CONFIGURACIÓN DE FIREBASE
 // =========================================================================
@@ -30,6 +30,10 @@ const EMAILJS_PUBLIC_KEY = "21qbfF-c3NkXud3nM";
 // =========================================================================
 
 const app = initializeApp(firebaseConfig);
+const appCheck = initializeAppCheck(app, {
+  provider: new ReCaptchaEnterpriseProvider('6LcpvkwuAAAAAMj5WyUnMC89_wfbjmJMCC4tI8gz'),
+  isTokenAutoRefreshEnabled: true
+});
 const db = getFirestore(app);
 const auth = getAuth(app);
 
