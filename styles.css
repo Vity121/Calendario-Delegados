@@ -1297,8 +1297,12 @@ body.dark-mode .btn-editar-evento .icono-tab {
 /* Footer compacto estilo pizarra verde antigua en modo claro */
 .footer-web {
   width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
   text-align: center;
-  padding: 6px 16px;
+  padding: 8px 16px;
   font-size: 0.78rem;
   color: #e8e2d5;
   border-top: 2px solid #122620;
@@ -1306,6 +1310,10 @@ body.dark-mode .btn-editar-evento .icono-tab {
   background-image: linear-gradient(180deg, #244a3f 0%, #19352d 100%);
   margin-top: auto;
   flex-shrink: 0;
+}
+
+.footer-web p {
+  margin: 0;
 }
 
 .footer-web a {
@@ -1510,15 +1518,27 @@ body.dark-mode input[type="date"]::-webkit-calendar-picker-indicator {
   font-weight: 600;
 }
 
-.grecaptcha-badge { visibility: hidden; }
+.grecaptcha-badge {
+  visibility: hidden;
+}
 
 .recaptcha-notice {
-  font-size: 11px;
-  color: #94a3b8;
+  font-size: 0.7rem;
+  color: rgba(232, 226, 213, 0.85);
   text-align: center;
-  margin-top: 8px;
+  line-height: 1.3;
 }
+
 .recaptcha-notice a {
-  color: #60a5fa;
+  color: #ffffff;
+  font-weight: 500;
   text-decoration: underline;
+}
+
+body.dark-mode .recaptcha-notice {
+  color: var(--text-muted);
+}
+
+body.dark-mode .recaptcha-notice a {
+  color: var(--accent);
 }
