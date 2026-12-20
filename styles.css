@@ -84,6 +84,10 @@ body.dark-mode .topbar {
   gap: 24px;
 }
 
+.btn-hamburguesa {
+  display: none;
+}
+
 .logo-topbar {
   height: 36px;
   width: auto;
@@ -205,7 +209,7 @@ body:not(.dark-mode) .topbar .badge-readonly {
   flex-shrink: 0;
 }
 
-/* Responsive móvil para el Header y Login */
+/* Responsive tablet para el Header */
 @media (max-width: 1080px) {
   .topbar {
     display: flex;
@@ -238,8 +242,19 @@ body:not(.dark-mode) .topbar .badge-readonly {
   }
 }
 
+/* Menú hamburguesa en móvil */
 @media (max-width: 600px) {
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px;
+    gap: 10px;
+  }
+
   .topbar-left {
+    order: 1;
     gap: 16px;
   }
 
@@ -248,17 +263,46 @@ body:not(.dark-mode) .topbar .badge-readonly {
     transform: scale(1.7);
   }
 
-  .topbar-right {
-    width: 100%;
-    flex: none;
-    order: 3;
+  .btn-hamburguesa {
+    display: inline-flex;
+    order: 2;
   }
 
-  .topbar-center {
-    order: 2;
-    width: auto;
-    border-top: none;
-    padding-top: 0;
+  /* Ocultar pestañas y login/usuario hasta pulsar la hamburguesa */
+  .topbar-center,
+  .topbar-right {
+    display: none;
+    width: 100%;
+    flex: none;
+  }
+
+  /* Al abrir el menú */
+  .topbar.menu-abierto .topbar-center {
+    display: flex;
+    order: 3;
+    justify-content: stretch;
+    padding-top: 10px;
+    border-top: 1px solid rgba(244, 241, 234, 0.25);
+  }
+
+  body.dark-mode .topbar.menu-abierto .topbar-center {
+    border-top-color: var(--border-color);
+  }
+
+  .topbar.menu-abierto .topbar-center .tab-btn {
+    flex: 1;
+  }
+
+  .topbar.menu-abierto .topbar-right {
+    display: flex;
+    order: 4;
+    justify-content: center;
+  }
+
+  .topbar.menu-abierto .login-box {
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: space-between;
   }
 
   .auth-wrapper {
@@ -271,7 +315,7 @@ body:not(.dark-mode) .topbar .badge-readonly {
     margin-top: 2px;
   }
 
-  /* Cuadrícula 2x2 limpia en móvil para login: arriba 2 inputs, abajo 2 botones */
+  /* Cuadrícula 2x2 limpia en móvil para login */
   .login-form-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;

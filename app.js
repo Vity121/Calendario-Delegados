@@ -1015,6 +1015,17 @@ function configurarEventosUI() {
     aplicarTema(seraOscuro);
   };
 
+  // Menú hamburguesa en móvil
+  const btnMenuMovil = document.getElementById("btn-menu-movil");
+  const topbar = document.querySelector(".topbar");
+  if (btnMenuMovil && topbar) {
+    btnMenuMovil.onclick = () => {
+      const abierto = topbar.classList.toggle("menu-abierto");
+      btnMenuMovil.setAttribute("aria-expanded", String(abierto));
+      btnMenuMovil.setAttribute("aria-label", abierto ? "Cerrar menú" : "Abrir menú");
+    };
+  }
+
   document.getElementById("btn-login").onclick = iniciarSesion;
   document.getElementById("btn-registro").onclick = registrarUsuario;
   document.getElementById("btn-logout").onclick = () => signOut(auth);
@@ -1051,6 +1062,13 @@ function configurarEventosUI() {
       btn.classList.add("active");
       btn.setAttribute("aria-current", "page");
       document.getElementById(`vista-${btn.dataset.tab}`).classList.add("active");
+
+      // Cerrar menú hamburguesa al cambiar de pestaña en móvil
+      if (topbar && btnMenuMovil) {
+        topbar.classList.remove("menu-abierto");
+        btnMenuMovil.setAttribute("aria-expanded", "false");
+        btnMenuMovil.setAttribute("aria-label", "Abrir menú");
+      }
     };
   });
 
