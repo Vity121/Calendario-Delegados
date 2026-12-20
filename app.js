@@ -971,7 +971,7 @@ function abrirDetalleDia(fechaISO) {
 
     let htmlEditar = "";
     if (!modoSoloLectura) {
-      htmlEditar = `<button type="button" class="btn-editar-evento" data-id="${ev.id}"><img src="icono.lapiz.png" alt="" class="icono-tab"> Editar</button>`;
+      htmlEditar = `<button type="button" class="btn-editar-evento" data-id="${ev.id}"><img src="icono-lapiz.png" alt="" class="icono-tab"> Editar</button>`;
     }
 
     const tieneAcciones = htmlEnlace !== "" || htmlEditar !== "";
