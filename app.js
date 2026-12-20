@@ -207,6 +207,7 @@ async function activarModoSoloLectura(uidClase) {
   document.getElementById("tab-config-btn").classList.add("oculto");
   document.getElementById("acciones-delegado").classList.add("oculto");
   document.getElementById("btn-copiar-wa").classList.add("oculto");
+  document.getElementById("btn-copiar-email").classList.add("oculto");
   document.getElementById("texto-ayuda-clic").textContent = "👀 Haz clic en un día para ver los detalles";
 
   const docSnap = await getDoc(doc(db, "calendarios", uidClase));
@@ -479,7 +480,7 @@ function renderizarCalendario() {
   }
 }
 
-// --- PRÓXIMOS 7 DÍAS Y WHATSAPP ---
+// --- PRÓXIMOS 7 DÍAS, WHATSAPP Y CORREO ---
 function obtenerEventosProximos() {
   const hoy = new Date();
   hoy.setHours(0, 0, 0, 0);
@@ -545,6 +546,95 @@ function copiarParaWhatsApp() {
   navigator.clipboard.writeText(texto).then(() => {
     mostrarNotificacion("¡Copiado con formato WhatsApp!", "exito");
   });
+}
+
+async function copiarParaEmail() {
+  const proximos = obtenerEventosProximos();
+  if (proximos.length === 0) {
+    return mostrarNotificacion("No hay eventos en los próximos 7 días para copiar.", "aviso");
+  }
+
+  const tituloClase = nombreUsuarioActual || "Clase";
+  const urlBase = window.location.origin + window.location.pathname;
+  const urlCalendario = uidActual ? `${urlBase}?clase=${uidActual}` : "";
+
+  // 1. Versión de texto plano (respaldo si se pega en un sitio sin HTML)
+  let textoPlano = `Próximos 7 días — ${tituloClase}\n`;
+  textoPlano += "=".repeat(32) + "\n\n";
+
+  // 2. Versión HTML visual (para Gmail, Outlook, Apple Mail, etc.)
+  let html = `
+    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; color: #1e293b; max-width: 560px; line-height: 1.5;">
+      <h2 style="margin: 0 0 12px 0; font-size: 18px; color: #19352d; border-bottom: 2px solid #244a3f; padding-bottom: 6px;">
+        Próximos 7 días — ${tituloClase}
+      </h2>
+      <ul style="list-style: none; padding: 0; margin: 0;">
+  `;
+
+  proximos.forEach(ev => {
+    const asig = datos.asignaturas.find(a => a.id === ev.asignaturaId);
+    const [, m, d] = ev.fecha.split("-");
+    const nombreAsig = asig ? asig.nombre : "General";
+    const colorAsig = asig ? asig.color : "#64748b";
+    const tipoLabel = ev.tipo === "examen" ? "EXAMEN" : "ENTREGA";
+    const tipoBg = ev.tipo === "examen" ? "#fee2e2" : "#e2e8f0";
+    const tipoColor = ev.tipo === "examen" ? "#b91c1c" : "#334155";
+    const tieneEnlace = ev.enlace && ev.enlace.trim() !== "";
+
+    // Texto plano
+    textoPlano += `${d}/${m}  •  [${nombreAsig}] ${ev.titulo} (${ev.tipo})${tieneEnlace ? `\n        Enlace: ${ev.enlace.trim()}` : ""}\n`;
+
+    // HTML visual
+    const htmlEnlace = tieneEnlace
+      ? ` &nbsp;<a href="${ev.enlace.trim()}" target="_blank" style="color: #2563eb; text-decoration: none; font-weight: 600; font-size: 13px;">Abrir Aula Virtual ↗</a>`
+      : "";
+
+    html += `
+      <li style="padding: 10px 12px; margin-bottom: 8px; background: #f8fafc; border: 1px solid #e2e8f0; border-left: 4px solid ${colorAsig}; border-radius: 6px;">
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <strong style="color: #0f172a; font-size: 14px;">${d}/${m}</strong>
+          <span style="display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: ${colorAsig};"></span>
+          <strong style="color: ${colorAsig}; font-size: 13px; text-transform: uppercase;">${nombreAsig}</strong>
+          <span style="background: ${tipoBg}; color: ${tipoColor}; font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 4px;">${tipoLabel}</span>
+        </div>
+        <div style="margin-top: 4px; font-size: 14px; color: #1e293b;">
+          ${ev.titulo}${htmlEnlace}
+        </div>
+      </li>
+    `;
+  });
+
+  html += `</ul>`;
+
+  if (urlCalendario) {
+    textoPlano += `\nVer calendario completo y detalles:\n${urlCalendario}`;
+    html += `
+      <p style="margin-top: 14px; font-size: 13px; color: #475569;">
+        <a href="${urlCalendario}" target="_blank" style="display: inline-block; background: #244a3f; color: #ffffff; text-decoration: none; padding: 8px 14px; border-radius: 6px; font-weight: 600;">
+          Ver calendario completo ↗
+        </a>
+      </p>
+    `;
+  }
+
+  html += `</div>`;
+
+  // Copiar ambos formatos (HTML + texto plano) al portapapeles
+  try {
+    if (navigator.clipboard && window.ClipboardItem) {
+      const item = new ClipboardItem({
+        "text/html": new Blob([html], { type: "text/html" }),
+        "text/plain": new Blob([textoPlano], { type: "text/plain" })
+      });
+      await navigator.clipboard.write([item]);
+    } else {
+      await navigator.clipboard.writeText(textoPlano);
+    }
+    mostrarNotificacion("¡Copiado con formato visual para correo!", "exito");
+  } catch (err) {
+    await navigator.clipboard.writeText(textoPlano);
+    mostrarNotificacion("¡Copiado con formato de correo!", "exito");
+  }
 }
 
 // --- LEYENDA Y CONFIGURACIÓN ---
@@ -702,7 +792,7 @@ function abrirDetalleDia(fechaISO) {
 
     let htmlEditar = "";
     if (!modoSoloLectura) {
-      htmlEditar = `<button type="button" class="btn-editar-evento" data-id="${ev.id}"><img src="icono-lapiz.png" alt="" class="icono-tab"> Editar</button>`;
+      htmlEditar = `<button type="button" class="btn-editar-evento" data-id="${ev.id}"><img src="icono-editar.png" alt="" class="icono-tab"> Editar</button>`;
     }
 
     const tieneAcciones = htmlEnlace !== "" || htmlEditar !== "";
@@ -787,6 +877,7 @@ function configurarEventosUI() {
   document.getElementById("btn-hoy").onclick = () => { fechaVisualizada = new Date(); renderizarCalendario(); };
 
   document.getElementById("btn-copiar-wa").onclick = copiarParaWhatsApp;
+  document.getElementById("btn-copiar-email").onclick = copiarParaEmail;
 
   document.getElementById("btn-abrir-entrega").onclick = () => abrirModal("entrega");
   document.getElementById("btn-abrir-examen").onclick = () => abrirModal("examen");

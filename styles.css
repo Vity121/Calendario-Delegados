@@ -412,20 +412,36 @@ body:not(.dark-mode) .tab-btn.active .icono-tab {
   border: 1px solid var(--border-color);
 }
 
-/* Botón WhatsApp con icono SVG */
-.btn-whatsapp {
+/* Botones de iconos (WhatsApp y Correo) en Próximos 7 días */
+.acciones-proximos {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background-color: #25D366;
-  color: #ffffff;
-  border: none;
-  font-weight: 600;
-  padding: 6px 10px;
 }
 
-.btn-whatsapp svg {
+.btn-icono-accion {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 6px;
+  border: none;
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.btn-icono-accion svg {
   flex-shrink: 0;
+}
+
+.btn-whatsapp {
+  background-color: #25D366;
+}
+
+.btn-email {
+  background-color: var(--accent);
 }
 
 /* Vistas */
@@ -588,7 +604,7 @@ body:not(.dark-mode) .tab-btn.active .icono-tab {
   justify-content: center;
   align-items: center;
   gap: 2px;
-  padding: 2px 4px 5px 4px; /* Un poco más de aire abajo */
+  padding: 2px 4px 5px 4px;
   background-color: var(--bg-control);
   color: var(--text-main);
   border: 1px solid var(--border-color);
@@ -848,7 +864,6 @@ body:not(.dark-mode) .tab-btn.active .icono-tab {
   font-size: 0.9rem;
   font-weight: 500;
   padding-left: 6px;
-  /* Alineado con el fin del border-radius de 6px del input */
 }
 
 .config-columna label input,
@@ -901,7 +916,6 @@ body:not(.dark-mode) .tab-btn.active .icono-tab {
   font-size: 0.9rem;
   font-weight: 500;
   padding-left: 6px;
-  /* Alineado con el fin del border-radius de 6px del input */
 }
 
 .modal-contenido label input,
