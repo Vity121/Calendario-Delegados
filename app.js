@@ -142,12 +142,12 @@ function aplicarTema(esOscuro) {
     document.body.classList.add("dark-mode");
     btnTema.innerHTML = ICONO_LUNA;
     btnTema.title = "Modo oscuro activo (clic para cambiar a claro)";
-    if (logoTiza) logoTiza.src = "logo-tiza-oscuro.png";
+    if (logoTiza) logoTiza.src = "media/logo-tiza-oscuro.png";
   } else {
     document.body.classList.remove("dark-mode");
     btnTema.innerHTML = ICONO_SOL;
     btnTema.title = "Modo claro activo (clic para cambiar a oscuro)";
-    if (logoTiza) logoTiza.src = "logo-tiza-claro.png";
+    if (logoTiza) logoTiza.src = "media/logo-tiza-claro.png";
   }
 }
 
@@ -971,7 +971,7 @@ function abrirDetalleDia(fechaISO) {
 
     let htmlEditar = "";
     if (!modoSoloLectura) {
-      htmlEditar = `<button type="button" class="btn-editar-evento" data-id="${ev.id}"><img src="icono-lapiz.png" alt="" class="icono-tab"> Editar</button>`;
+      htmlEditar = `<button type="button" class="btn-editar-evento" data-id="${ev.id}"><img src="media/icono-lapiz.png" alt="" class="icono-tab"> Editar</button>`;
     }
 
     const tieneAcciones = htmlEnlace !== "" || htmlEditar !== "";
