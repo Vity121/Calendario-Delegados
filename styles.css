@@ -1093,29 +1093,44 @@ body.dark-mode #modal-detalle-dia #btn-cerrar-detalle-footer {
   flex-wrap: wrap;
 }
 
-.btn-aula-virtual {
+/* Misma altura (36px) y alineación para Abrir Aula Virtual, Copiar enlace y Editar */
+.btn-aula-virtual,
+.btn-copiar-enlace,
+.btn-editar-evento {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
-  background: var(--accent);
-  color: #ffffff;
-  text-decoration: none;
+  height: 36px;
+  padding: 0 12px;
+  box-sizing: border-box;
+  border-radius: 6px;
   font-size: 0.84rem;
   font-weight: 600;
-  padding: 6px 12px;
-  border-radius: 6px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.btn-aula-virtual {
+  background: var(--accent);
+  color: #ffffff;
+  border: 1px solid var(--accent);
 }
 
 .btn-aula-virtual:hover {
   opacity: 0.9;
 }
 
+.btn-copiar-enlace,
 .btn-editar-evento {
-  font-size: 0.82rem;
-  padding: 5px 10px;
   background: var(--bg-card);
+  color: var(--text-main);
   border: 1px solid var(--border-color);
-  font-weight: 600;
+}
+
+/* Invertir el icono a blanco automáticamente en modo oscuro */
+body.dark-mode .btn-editar-evento .icono-tab {
+  filter: invert(1) brightness(1.1);
 }
 
 .aviso-festivo-modal {

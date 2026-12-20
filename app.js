@@ -437,12 +437,6 @@ function renderizarCalendario() {
 
         badge.appendChild(texto);
         badge.appendChild(puntos);
-
-        badge.onclick = (e) => {
-          e.stopPropagation();
-          abrirDetalleDia(fechaISO);
-        };
-
         celda.appendChild(badge);
       };
 
@@ -465,14 +459,6 @@ function renderizarCalendario() {
         }
         badge.title = `${asig ? asig.nombre : "General"} - ${ev.titulo}`;
 
-        badge.onclick = (e) => {
-          e.stopPropagation();
-          if (!modoSoloLectura) {
-            abrirModalEditar(ev.id);
-          } else {
-            abrirDetalleDia(fechaISO);
-          }
-        };
         celda.appendChild(badge);
       });
     }
@@ -716,7 +702,7 @@ function abrirDetalleDia(fechaISO) {
 
     let htmlEditar = "";
     if (!modoSoloLectura) {
-      htmlEditar = `<button type="button" class="btn-editar-evento" data-id="${ev.id}">✏️ Editar</button>`;
+      htmlEditar = `<button type="button" class="btn-editar-evento" data-id="${ev.id}"><img src="icono-lapiz.png" alt="" class="icono-tab"> Editar</button>`;
     }
 
     const tieneAcciones = htmlEnlace !== "" || htmlEditar !== "";
