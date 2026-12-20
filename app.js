@@ -21,6 +21,14 @@ const firebaseConfig = {
 };
 // =========================================================================
 
+// =========================================================================
+// 2. CONFIGURACIÓN DE EMAILJS (AVISOS POR CORREO)
+// =========================================================================
+const EMAILJS_SERVICE_ID = "service_qkwtxrn";
+const EMAILJS_TEMPLATE_ID = "template_vuzb68n";
+const EMAILJS_PUBLIC_KEY = "21qbfF-c3NkXud3nM";
+// =========================================================================
+
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 const auth = getAuth(app);
@@ -36,6 +44,7 @@ let datos = {
   asignaturas: [],
   eventos: [],
   semanasExamenes: [],
+  listaCorreos: [],
   comunidad: "madrid",
   etapa: "eso_bach",
   municipio: ""
@@ -82,10 +91,14 @@ function mostrarNotificacion(mensaje, tipo = "info", duracion = 3800) {
   setTimeout(eliminarToast, duracion);
 }
 
-function pedirConfirmacion(mensaje) {
+function pedirConfirmacion(mensaje, textoBoton = "Eliminar", claseBoton = "btn-peligro") {
   return new Promise((resolve) => {
     const modal = document.getElementById("modal-confirm");
+    const btnAceptar = document.getElementById("btn-confirm-aceptar");
+
     document.getElementById("confirm-mensaje").textContent = mensaje;
+    btnAceptar.textContent = textoBoton;
+    btnAceptar.className = claseBoton;
     modal.classList.remove("oculto");
 
     const cerrar = (resultado) => {
@@ -93,7 +106,7 @@ function pedirConfirmacion(mensaje) {
       resolve(resultado);
     };
 
-    document.getElementById("btn-confirm-aceptar").onclick = () => cerrar(true);
+    btnAceptar.onclick = () => cerrar(true);
     document.getElementById("btn-confirm-cancelar").onclick = () => cerrar(false);
     modal.onclick = (e) => {
       if (e.target === modal) cerrar(false);
@@ -212,7 +225,7 @@ async function activarModoSoloLectura(uidClase) {
 
   const docSnap = await getDoc(doc(db, "calendarios", uidClase));
   if (docSnap.exists()) {
-    datos = { asignaturas: [], eventos: [], semanasExamenes: [], comunidad: "madrid", etapa: "eso_bach", municipio: "", ...docSnap.data() };
+    datos = { asignaturas: [], eventos: [], semanasExamenes: [], listaCorreos: [], comunidad: "madrid", etapa: "eso_bach", municipio: "", ...docSnap.data() };
     await cargarCalendarioComunidad(datos.comunidad);
     renderizarTodo();
   } else {
@@ -264,9 +277,9 @@ onAuthStateChanged(auth, async (user) => {
 
     const docSnap = await getDoc(doc(db, "calendarios", uidActual));
     if (docSnap.exists()) {
-      datos = { asignaturas: [], eventos: [], semanasExamenes: [], comunidad: "madrid", etapa: "eso_bach", municipio: "", ...docSnap.data() };
+      datos = { asignaturas: [], eventos: [], semanasExamenes: [], listaCorreos: [], comunidad: "madrid", etapa: "eso_bach", municipio: "", ...docSnap.data() };
     } else {
-      datos = { asignaturas: [], eventos: [], semanasExamenes: [], comunidad: "madrid", etapa: "eso_bach", municipio: "" };
+      datos = { asignaturas: [], eventos: [], semanasExamenes: [], listaCorreos: [], comunidad: "madrid", etapa: "eso_bach", municipio: "" };
       await guardarEnNube();
     }
 
@@ -286,7 +299,7 @@ onAuthStateChanged(auth, async (user) => {
     document.querySelector('.tab-btn[data-tab="calendario"]').classList.add("active");
     document.getElementById("vista-calendario").classList.add("active");
 
-    datos = { asignaturas: [], eventos: [], semanasExamenes: [], comunidad: "madrid", etapa: "eso_bach", municipio: "" };
+    datos = { asignaturas: [], eventos: [], semanasExamenes: [], listaCorreos: [], comunidad: "madrid", etapa: "eso_bach", municipio: "" };
     renderizarTodo();
   }
 });
@@ -548,12 +561,7 @@ function copiarParaWhatsApp() {
   });
 }
 
-async function copiarParaEmail() {
-  const proximos = obtenerEventosProximos();
-  if (proximos.length === 0) {
-    return mostrarNotificacion("No hay eventos en los próximos 7 días para copiar.", "aviso");
-  }
-
+async function copiarParaEmail(proximos, mostrarAvisoListaVacia = false) {
   const tituloClase = nombreUsuarioActual || "Clase";
   const urlBase = window.location.origin + window.location.pathname;
   const urlCalendario = uidActual ? `${urlBase}?clase=${uidActual}` : "";
@@ -591,10 +599,9 @@ async function copiarParaEmail() {
 
     html += `
       <li style="padding: 10px 12px; margin-bottom: 8px; background: #f8fafc; border: 1px solid #e2e8f0; border-left: 4px solid ${colorAsig}; border-radius: 6px;">
-        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-          <strong style="color: #0f172a; font-size: 14px;">${d}/${m}</strong>
-          <span style="display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: ${colorAsig};"></span>
-          <strong style="color: ${colorAsig}; font-size: 13px; text-transform: uppercase;">${nombreAsig}</strong>
+        <div>
+          <strong style="color: #0f172a; font-size: 14px;">${d}/${m}</strong>&nbsp;&nbsp;
+          <strong style="color: ${colorAsig}; font-size: 13px; text-transform: uppercase;">${nombreAsig}</strong>&nbsp;&nbsp;
           <span style="background: ${tipoBg}; color: ${tipoColor}; font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 4px;">${tipoLabel}</span>
         </div>
         <div style="margin-top: 4px; font-size: 14px; color: #1e293b;">
@@ -630,10 +637,122 @@ async function copiarParaEmail() {
     } else {
       await navigator.clipboard.writeText(textoPlano);
     }
-    mostrarNotificacion("¡Copiado con formato visual para correo!", "exito");
+    const msg = mostrarAvisoListaVacia
+      ? "¡Copiado para correo! Añade correos en Configuración para enviarlo automáticamente."
+      : "¡Copiado con formato visual para correo!";
+    mostrarNotificacion(msg, "exito", 4800);
   } catch (err) {
     await navigator.clipboard.writeText(textoPlano);
     mostrarNotificacion("¡Copiado con formato de correo!", "exito");
+  }
+}
+
+function generarResumenHTML(proximos) {
+  const tituloClase = nombreUsuarioActual || "Clase";
+  const urlBase = window.location.origin + window.location.pathname;
+  const urlCalendario = uidActual ? `${urlBase}?clase=${uidActual}` : "";
+
+  let html = `
+    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; color: #1e293b; max-width: 560px; line-height: 1.5;">
+      <h2 style="margin: 0 0 12px 0; font-size: 18px; color: #19352d; border-bottom: 2px solid #244a3f; padding-bottom: 6px;">
+        Próximos 7 días — ${tituloClase}
+      </h2>
+      <ul style="list-style: none; padding: 0; margin: 0;">
+  `;
+
+  proximos.forEach(ev => {
+    const asig = datos.asignaturas.find(a => a.id === ev.asignaturaId);
+    const [, m, d] = ev.fecha.split("-");
+    const nombreAsig = asig ? asig.nombre : "General";
+    const colorAsig = asig ? asig.color : "#64748b";
+    const tipoLabel = ev.tipo === "examen" ? "EXAMEN" : "ENTREGA";
+    const tipoBg = ev.tipo === "examen" ? "#fee2e2" : "#e2e8f0";
+    const tipoColor = ev.tipo === "examen" ? "#b91c1c" : "#334155";
+    const tieneEnlace = ev.enlace && ev.enlace.trim() !== "";
+    const htmlEnlace = tieneEnlace
+      ? ` &nbsp;<a href="${ev.enlace.trim()}" target="_blank" style="color: #2563eb; text-decoration: none; font-weight: 600; font-size: 13px;">Abrir Aula Virtual ↗</a>`
+      : "";
+
+    html += `
+      <li style="padding: 10px 12px; margin-bottom: 8px; background: #f8fafc; border: 1px solid #e2e8f0; border-left: 4px solid ${colorAsig}; border-radius: 6px;">
+        <div>
+          <strong style="color: #0f172a; font-size: 14px;">${d}/${m}</strong>&nbsp;&nbsp;
+          <strong style="color: ${colorAsig}; font-size: 13px; text-transform: uppercase;">${nombreAsig}</strong>&nbsp;&nbsp;
+          <span style="background: ${tipoBg}; color: ${tipoColor}; font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 4px;">${tipoLabel}</span>
+        </div>
+        <div style="margin-top: 4px; font-size: 14px; color: #1e293b;">
+          ${ev.titulo}${htmlEnlace}
+        </div>
+      </li>
+    `;
+  });
+
+  html += `</ul>`;
+
+  if (urlCalendario) {
+    html += `
+      <p style="margin-top: 14px; font-size: 13px; color: #475569;">
+        <a href="${urlCalendario}" target="_blank" style="display: inline-block; background: #244a3f; color: #ffffff; text-decoration: none; padding: 8px 14px; border-radius: 6px; font-weight: 600;">
+          Ver calendario completo ↗
+        </a>
+      </p>
+    `;
+  }
+
+  html += `</div>`;
+  return html;
+}
+
+// Botón inteligente: si hay correos guardados los envía por EmailJS en CCO; si no, copia al portapapeles
+async function manejarBotonCorreoInteligente() {
+  const proximos = obtenerEventosProximos();
+  if (proximos.length === 0) {
+    return mostrarNotificacion("No hay eventos en los próximos 7 días para enviar o copiar.", "aviso");
+  }
+
+  const listaCorreos = datos.listaCorreos || [];
+  if (listaCorreos.length === 0) {
+    return copiarParaEmail(proximos, true);
+  }
+
+  const confirmado = await pedirConfirmacion(
+    `¿Enviar el resumen de los próximos 7 días a ${listaCorreos.length} correo(s) en copia oculta (CCO)?`,
+    "Confirmar y enviar",
+    "btn-primario"
+  );
+  if (!confirmado) return;
+
+  const btnEmail = document.getElementById("btn-copiar-email");
+  btnEmail.disabled = true;
+  btnEmail.style.opacity = "0.6";
+
+  try {
+    const respuesta = await fetch("https://api.emailjs.com/api/v1.0/email/send", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        service_id: EMAILJS_SERVICE_ID,
+        template_id: EMAILJS_TEMPLATE_ID,
+        user_id: EMAILJS_PUBLIC_KEY,
+        template_params: {
+          subject: `Próximos 7 días — ${nombreUsuarioActual || "Calendario de Clase"}`,
+          bcc_email: listaCorreos.join(","),
+          message_html: generarResumenHTML(proximos)
+        }
+      })
+    });
+
+    if (respuesta.ok) {
+      mostrarNotificacion("¡Resumen enviado correctamente a todos los correos!", "exito");
+    } else {
+      const errorTxt = await respuesta.text();
+      mostrarNotificacion("Error al enviar con EmailJS: " + errorTxt, "error");
+    }
+  } catch (err) {
+    mostrarNotificacion("Error de conexión al enviar los correos.", "error");
+  } finally {
+    btnEmail.disabled = false;
+    btnEmail.style.opacity = "";
   }
 }
 
@@ -703,6 +822,32 @@ function renderizarLeyendaYConfig() {
       <span class="badge-abrev fes"><strong>FES</strong> Festivo</span>
     </li>
   `;
+
+  // Lista de correos para avisos
+  const configCorreos = document.getElementById("config-lista-correos");
+  if (configCorreos) {
+    configCorreos.innerHTML = "";
+    const listaCorreos = datos.listaCorreos || [];
+    if (listaCorreos.length === 0) {
+      configCorreos.innerHTML = `<li style="color:var(--text-muted); background:transparent; border:none; padding:2px 0;">Aún no hay correos guardados.</li>`;
+    } else {
+      listaCorreos.forEach((correo, index) => {
+        const li = document.createElement("li");
+        const span = document.createElement("span");
+        span.textContent = correo;
+        const btnDel = document.createElement("button");
+        btnDel.textContent = "Quitar";
+        btnDel.onclick = async () => {
+          datos.listaCorreos.splice(index, 1);
+          await guardarEnNube();
+          renderizarTodo();
+        };
+        li.appendChild(span);
+        li.appendChild(btnDel);
+        configCorreos.appendChild(li);
+      });
+    }
+  }
 }
 
 // --- MODALES (AÑADIR, EDITAR, ELIMINAR Y MENÚ DEL DÍA) ---
@@ -792,7 +937,7 @@ function abrirDetalleDia(fechaISO) {
 
     let htmlEditar = "";
     if (!modoSoloLectura) {
-      htmlEditar = `<button type="button" class="btn-editar-evento" data-id="${ev.id}"><img src="icono-editar.png" alt="" class="icono-tab"> Editar</button>`;
+      htmlEditar = `<button type="button" class="btn-editar-evento" data-id="${ev.id}"><img src="icono.lapiz.png" alt="" class="icono-tab"> Editar</button>`;
     }
 
     const tieneAcciones = htmlEnlace !== "" || htmlEditar !== "";
@@ -877,7 +1022,7 @@ function configurarEventosUI() {
   document.getElementById("btn-hoy").onclick = () => { fechaVisualizada = new Date(); renderizarCalendario(); };
 
   document.getElementById("btn-copiar-wa").onclick = copiarParaWhatsApp;
-  document.getElementById("btn-copiar-email").onclick = copiarParaEmail;
+  document.getElementById("btn-copiar-email").onclick = manejarBotonCorreoInteligente;
 
   document.getElementById("btn-abrir-entrega").onclick = () => abrirModal("entrega");
   document.getElementById("btn-abrir-examen").onclick = () => abrirModal("examen");
@@ -1060,4 +1205,26 @@ function configurarEventosUI() {
   modalGuiaLogin.onclick = (e) => {
     if (e.target === modalGuiaLogin) cerrarModalGuia();
   };
+
+  // --- AVISOS POR CORREO (EMAILJS) ---
+  const formCorreoAviso = document.getElementById("form-correo-aviso");
+  if (formCorreoAviso) {
+    formCorreoAviso.onsubmit = async (e) => {
+      e.preventDefault();
+      const input = document.getElementById("input-correo-aviso");
+      const correo = input.value.trim().toLowerCase();
+      if (!correo) return;
+
+      if (!datos.listaCorreos) datos.listaCorreos = [];
+      if (datos.listaCorreos.includes(correo)) {
+        return mostrarNotificacion("Ese correo ya está en la lista.", "aviso");
+      }
+
+      datos.listaCorreos.push(correo);
+      await guardarEnNube();
+      e.target.reset();
+      renderizarTodo();
+      mostrarNotificacion("Correo añadido a la lista.", "exito");
+    };
+  }
 }

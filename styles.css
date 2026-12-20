@@ -1487,3 +1487,25 @@ body.dark-mode input[type="date"]::-webkit-calendar-picker-indicator {
     margin-top: 6px;
   }
 }
+
+/* Apartado Avisos por correo en Configuración */
+.lista-config li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.88rem;
+  padding: 6px 8px;
+  background: var(--bg-body);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+}
+
+.btn-enviar-resumen {
+  width: 100%;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+}
