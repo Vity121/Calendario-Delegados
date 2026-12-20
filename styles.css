@@ -10,8 +10,8 @@
   --accent: #244a3f;
   --exam-week-bg: rgba(245, 158, 11, 0.24);
   --festivo-bg: rgba(239, 68, 68, 0.14);
-  --festivo-text: #dc2626;
-  --hito-curso-text: #059669;
+  --festivo-text: #b91c1c;
+  --hito-curso-text: #047857;
 }
 
 body.dark-mode {
@@ -23,7 +23,8 @@ body.dark-mode {
   --text-muted: #94a3b8;
   --border-color: #334155;
   --calendar-border: #334155;
-  --accent: #3b82f6;
+  --accent: #2563eb;
+  --accent-link: #60a5fa;
   --exam-week-bg: rgba(245, 158, 11, 0.28);
   --festivo-bg: rgba(239, 68, 68, 0.20);
   --festivo-text: #f87171;
@@ -141,7 +142,7 @@ body.dark-mode .ayuda-login {
 }
 
 body.dark-mode .ayuda-login a {
-  color: var(--accent);
+  color: var(--accent-link);
 }
 
 /* Contraste de inputs, botones y pestañas en la barra pizarra (modo claro) */
@@ -437,7 +438,7 @@ body:not(.dark-mode) .tab-btn.active .icono-tab {
 }
 
 .btn-whatsapp {
-  background-color: #25D366;
+  background-color: #128C7E;
 }
 
 .btn-email {
@@ -1334,7 +1335,7 @@ body.dark-mode .footer-web {
 }
 
 body.dark-mode .footer-web a {
-  color: var(--accent);
+  color: var(--accent-link);
 }
 
 /* =========================================================
@@ -1540,5 +1541,5 @@ body.dark-mode .recaptcha-notice {
 }
 
 body.dark-mode .recaptcha-notice a {
-  color: var(--accent);
+  color: var(--accent-link);
 }
