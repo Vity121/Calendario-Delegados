@@ -1,13 +1,14 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
 import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
-import { 
-  getAuth, 
-  createUserWithEmailAndPassword, 
-  signInWithEmailAndPassword, 
-  signOut, 
-  onAuthStateChanged 
+import {
+  getAuth,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  signOut,
+  onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
 import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app-check.js";
+
 // =========================================================================
 // 1. CONFIGURACIÓN DE FIREBASE
 // =========================================================================
@@ -19,7 +20,6 @@ const firebaseConfig = {
   messagingSenderId: "972993682186",
   appId: "1:972993682186:web:6c8067fef40b45799378f3"
 };
-// =========================================================================
 
 // =========================================================================
 // 2. CONFIGURACIÓN DE EMAILJS (AVISOS POR CORREO)
@@ -27,7 +27,6 @@ const firebaseConfig = {
 const EMAILJS_SERVICE_ID = "service_qkwtxrn";
 const EMAILJS_TEMPLATE_ID = "template_vuzb68n";
 const EMAILJS_PUBLIC_KEY = "21qbfF-c3NkXud3nM";
-// =========================================================================
 
 const app = initializeApp(firebaseConfig);
 const appCheck = initializeAppCheck(app, {
@@ -81,6 +80,7 @@ function mostrarNotificacion(mensaje, tipo = "info", duracion = 3800) {
   btnCerrar.className = "toast-cerrar";
   btnCerrar.textContent = "✕";
   btnCerrar.title = "Cerrar";
+  btnCerrar.setAttribute("aria-label", "Cerrar notificación");
 
   const eliminarToast = () => {
     toast.classList.add("saliendo");
@@ -298,9 +298,14 @@ onAuthStateChanged(auth, async (user) => {
     loggedBox.classList.add("oculto");
     tabConfigBtn.classList.add("oculto");
 
-    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".tab-btn").forEach(b => {
+      b.classList.remove("active");
+      b.removeAttribute("aria-current");
+    });
     document.querySelectorAll(".vista").forEach(v => v.classList.remove("active"));
-    document.querySelector('.tab-btn[data-tab="calendario"]').classList.add("active");
+    const tabCal = document.querySelector('.tab-btn[data-tab="calendario"]');
+    tabCal.classList.add("active");
+    tabCal.setAttribute("aria-current", "page");
     document.getElementById("vista-calendario").classList.add("active");
 
     datos = { asignaturas: [], eventos: [], semanasExamenes: [], listaCorreos: [], comunidad: "madrid", etapa: "eso_bach", municipio: "" };
@@ -371,6 +376,7 @@ function renderizarCalendario() {
   const hoyISO = new Date().toISOString().split("T")[0];
 
   const nombresMeses = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+  const nombresDiasSemana = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
   document.getElementById("mes-titulo").textContent = `${nombresMeses[month]} ${year}`;
 
   let diaSemanaInicio = new Date(year, month, 1).getDay() - 1;
@@ -381,6 +387,7 @@ function renderizarCalendario() {
   for (let i = 0; i < diaSemanaInicio; i++) {
     const celdaVacia = document.createElement("div");
     celdaVacia.className = "celda-dia otro-mes";
+    celdaVacia.setAttribute("aria-hidden", "true");
     grid.appendChild(celdaVacia);
   }
 
@@ -402,17 +409,20 @@ function renderizarCalendario() {
     celda.innerHTML = `<span class="num-dia">${dia}</span>`;
 
     // Hitos de inicio / fin de curso según etapa
+    let textoHito = null;
     if (fechaISO === infoEtapa.inicioCurso) {
-      celda.innerHTML += `<span class="etiqueta-hito">${movil ? "INI" : "Inicio de curso"}</span>`;
+      textoHito = "Inicio de curso";
+      celda.innerHTML += `<span class="etiqueta-hito" aria-label="Inicio de curso">${movil ? "INI" : "Inicio de curso"}</span>`;
     } else if (fechaISO === infoEtapa.finCurso) {
-      celda.innerHTML += `<span class="etiqueta-hito">${movil ? "FIN" : "Fin de curso"}</span>`;
+      textoHito = "Fin de curso";
+      celda.innerHTML += `<span class="etiqueta-hito" aria-label="Fin de curso">${movil ? "FIN" : "Fin de curso"}</span>`;
     }
 
-    // Festivos y vacaciones: en móvil muestra "FES", en PC el motivo completo
+    // Festivos y vacaciones: en móvil muestra "FES", el lector dice "Festivo: ..."
     const motivoFestivo = obtenerInfoFestivoDia(fechaISO);
     if (motivoFestivo) {
       celda.classList.add("dia-festivo");
-      celda.innerHTML += `<span class="etiqueta-festivo" title="${motivoFestivo}">${movil ? "FES" : motivoFestivo}</span>`;
+      celda.innerHTML += `<span class="etiqueta-festivo" title="${motivoFestivo}" aria-label="Festivo: ${motivoFestivo}">${movil ? "FES" : motivoFestivo}</span>`;
     }
 
     // Tareas y exámenes: agrupados si hay más de 3 eventos en el mismo día
@@ -425,7 +435,6 @@ function renderizarCalendario() {
       const crearBadgeGrupo = (lista, etiquetaPC, etiquetaMovil) => {
         if (lista.length === 0) return;
 
-        // Colores únicos de las asignaturas que tienen este tipo de evento ese día
         const coloresUnicos = [...new Set(lista.map(ev => {
           const asig = datos.asignaturas.find(a => a.id === ev.asignaturaId);
           return asig ? asig.color : "#64748b";
@@ -433,6 +442,7 @@ function renderizarCalendario() {
 
         const badge = document.createElement("div");
         badge.className = "etiqueta-evento etiqueta-evento-grupo";
+        badge.setAttribute("aria-label", `${etiquetaPC}: ${lista.length}`);
         badge.title = lista.map(ev => {
           const asig = datos.asignaturas.find(a => a.id === ev.asignaturaId);
           return `${asig ? asig.nombre : "General"} - ${ev.titulo}`;
@@ -440,12 +450,14 @@ function renderizarCalendario() {
 
         const texto = document.createElement("span");
         texto.className = "grupo-texto";
+        texto.setAttribute("aria-hidden", "true");
         texto.textContent = movil
           ? `${etiquetaMovil} (${lista.length})`
           : `${etiquetaPC} (${lista.length})`;
 
         const puntos = document.createElement("div");
         puntos.className = "grupo-puntos";
+        puntos.setAttribute("aria-hidden", "true");
         coloresUnicos.forEach(color => {
           const punto = document.createElement("span");
           punto.className = "grupo-punto";
@@ -461,27 +473,38 @@ function renderizarCalendario() {
       crearBadgeGrupo(entregasDia, "Entregas", "EN");
       crearBadgeGrupo(examenesDia, "Exámenes", "EX");
     } else {
-      // Comportamiento normal (1 a 3 eventos)
       eventosDia.forEach(ev => {
         const asig = datos.asignaturas.find(a => a.id === ev.asignaturaId);
         const colorFondo = asig ? asig.color : "#64748b";
+        const nombreCompleto = ev.tipo === "examen" ? "Examen" : "Entrega";
         const badge = document.createElement("div");
         badge.className = "etiqueta-evento";
         badge.style.backgroundColor = colorFondo;
         badge.style.color = obtenerColorTextoContraste(colorFondo);
-
-        if (movil) {
-          badge.textContent = ev.tipo === "examen" ? "EX" : "EN";
-        } else {
-          badge.textContent = ev.tipo === "examen" ? "Examen" : "Entrega";
-        }
+        badge.setAttribute("aria-label", `${nombreCompleto}: ${ev.titulo}`);
+        badge.textContent = movil ? (ev.tipo === "examen" ? "EX" : "EN") : nombreCompleto;
         badge.title = `${asig ? asig.nombre : "General"} - ${ev.titulo}`;
 
         celda.appendChild(badge);
       });
     }
 
-    celda.onclick = () => {
+    // Accesibilidad: etiqueta descriptiva completa para el lector de pantalla
+    const partesLabel = [`${nombresDiasSemana[diaSemana]} ${dia} de ${nombresMeses[month]}`];
+    if (fechaISO === hoyISO) partesLabel.push("Hoy");
+    if (textoHito) partesLabel.push(textoHito);
+    if (motivoFestivo) partesLabel.push(`Festivo: ${motivoFestivo}`);
+    if (eventosDia.length > 0) {
+      const resumenEventos = eventosDia.map(ev => {
+        const tipoPalabra = ev.tipo === "examen" ? "Examen" : "Entrega";
+        return `${tipoPalabra} ${ev.titulo}`;
+      }).join(", ");
+      partesLabel.push(resumenEventos);
+    }
+    celda.setAttribute("aria-label", partesLabel.join(", "));
+
+    const esInteractiva = !(modoSoloLectura && eventosDia.length === 0 && !motivoFestivo);
+    const abrirCelda = () => {
       if (eventosDia.length > 0 || (modoSoloLectura && motivoFestivo)) {
         abrirDetalleDia(fechaISO);
       } else if (!modoSoloLectura) {
@@ -489,7 +512,17 @@ function renderizarCalendario() {
       }
     };
 
-    if (modoSoloLectura && eventosDia.length === 0 && !motivoFestivo) {
+    if (esInteractiva) {
+      celda.setAttribute("role", "button");
+      celda.setAttribute("tabindex", "0");
+      celda.onclick = abrirCelda;
+      celda.onkeydown = (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          abrirCelda();
+        }
+      };
+    } else {
       celda.style.cursor = "default";
     }
 
@@ -534,7 +567,7 @@ function renderizarProximos7Dias() {
       : "";
 
     const li = document.createElement("li");
-    li.innerHTML = `<strong>${d}/${m}</strong> - [<span class="mini-dot" style="background:${colorReal}"></span>${nombreAsig}] ${ev.titulo} <em>(${ev.tipo})</em>${htmlEnlace}`;
+    li.innerHTML = `<strong>${d}/${m}</strong> - [<span class="mini-dot" style="background:${colorReal}" aria-hidden="true"></span>${nombreAsig}] ${ev.titulo} <em>(${ev.tipo})</em>${htmlEnlace}`;
     lista.appendChild(li);
   });
 }
@@ -570,11 +603,9 @@ async function copiarParaEmail(proximos, mostrarAvisoListaVacia = false) {
   const urlBase = window.location.origin + window.location.pathname;
   const urlCalendario = uidActual ? `${urlBase}?clase=${uidActual}` : "";
 
-  // 1. Versión de texto plano (respaldo si se pega en un sitio sin HTML)
   let textoPlano = `Próximos 7 días — ${tituloClase}\n`;
   textoPlano += "=".repeat(32) + "\n\n";
 
-  // 2. Versión HTML visual (para Gmail, Outlook, Apple Mail, etc.)
   let html = `
     <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; color: #1e293b; max-width: 560px; line-height: 1.5;">
       <h2 style="margin: 0 0 12px 0; font-size: 18px; color: #19352d; border-bottom: 2px solid #244a3f; padding-bottom: 6px;">
@@ -593,10 +624,8 @@ async function copiarParaEmail(proximos, mostrarAvisoListaVacia = false) {
     const tipoColor = ev.tipo === "examen" ? "#b91c1c" : "#334155";
     const tieneEnlace = ev.enlace && ev.enlace.trim() !== "";
 
-    // Texto plano
     textoPlano += `${d}/${m}  •  [${nombreAsig}] ${ev.titulo} (${ev.tipo})${tieneEnlace ? `\n        Enlace: ${ev.enlace.trim()}` : ""}\n`;
 
-    // HTML visual
     const htmlEnlace = tieneEnlace
       ? ` &nbsp;<a href="${ev.enlace.trim()}" target="_blank" style="color: #2563eb; text-decoration: none; font-weight: 600; font-size: 13px;">Abrir Aula Virtual ↗</a>`
       : "";
@@ -630,7 +659,6 @@ async function copiarParaEmail(proximos, mostrarAvisoListaVacia = false) {
 
   html += `</div>`;
 
-  // Copiar ambos formatos (HTML + texto plano) al portapapeles
   try {
     if (navigator.clipboard && window.ClipboardItem) {
       const item = new ClipboardItem({
@@ -707,7 +735,6 @@ function generarResumenHTML(proximos) {
   return html;
 }
 
-// Botón inteligente: si hay correos guardados los envía por EmailJS en CCO; si no, copia al portapapeles
 async function manejarBotonCorreoInteligente() {
   const proximos = obtenerEventosProximos();
   if (proximos.length === 0) {
@@ -774,12 +801,13 @@ function renderizarLeyendaYConfig() {
   configSemanas.innerHTML = "";
 
   datos.asignaturas.forEach(asig => {
-    leyenda.innerHTML += `<li class="item-leyenda"><span class="color-dot" style="background:${asig.color}"></span>${asig.nombre}</li>`;
+    leyenda.innerHTML += `<li class="item-leyenda"><span class="color-dot" style="background:${asig.color}" aria-hidden="true"></span>${asig.nombre}</li>`;
 
     const li = document.createElement("li");
-    li.innerHTML = `<span class="color-dot" style="background:${asig.color}"></span> ${asig.nombre} `;
+    li.innerHTML = `<span class="color-dot" style="background:${asig.color}" aria-hidden="true"></span> ${asig.nombre} `;
     const btnDel = document.createElement("button");
     btnDel.textContent = "Eliminar";
+    btnDel.setAttribute("aria-label", `Eliminar ${asig.nombre}`);
     btnDel.onclick = async () => {
       datos.asignaturas = datos.asignaturas.filter(a => a.id !== asig.id);
       await guardarEnNube();
@@ -798,7 +826,7 @@ function renderizarLeyendaYConfig() {
     leyenda.innerHTML += `
       <li class="item-leyenda-examen">
         <span class="leyenda-izq">
-          <span class="exam-dot"></span>
+          <span class="exam-dot" aria-hidden="true"></span>
           <span>Semana de exámenes</span>
         </span>
         <span class="leyenda-fechas">${dIni}/${mIni} - ${dFin}/${mFin}</span>
@@ -809,6 +837,7 @@ function renderizarLeyendaYConfig() {
     li.textContent = `Del ${dIni}/${mIni} al ${dFin}/${mFin} `;
     const btnDel = document.createElement("button");
     btnDel.textContent = "Quitar";
+    btnDel.setAttribute("aria-label", `Quitar semana de exámenes del ${dIni}/${mIni} al ${dFin}/${mFin}`);
     btnDel.onclick = async () => {
       datos.semanasExamenes.splice(index, 1);
       await guardarEnNube();
@@ -818,9 +847,9 @@ function renderizarLeyendaYConfig() {
     configSemanas.appendChild(li);
   });
 
-  // Guía de abreviaturas en la leyenda (EN, EX, FES)
+  // Guía visual de abreviaturas en la leyenda (oculta al lector para evitar lecturas sueltas)
   leyenda.innerHTML += `
-    <li class="leyenda-abreviaturas">
+    <li class="leyenda-abreviaturas" aria-hidden="true">
       <span class="badge-abrev"><strong>EN</strong> Entrega</span>
       <span class="badge-abrev"><strong>EX</strong> Examen</span>
       <span class="badge-abrev fes"><strong>FES</strong> Festivo</span>
@@ -841,6 +870,7 @@ function renderizarLeyendaYConfig() {
         span.textContent = correo;
         const btnDel = document.createElement("button");
         btnDel.textContent = "Quitar";
+        btnDel.setAttribute("aria-label", `Quitar ${correo}`);
         btnDel.onclick = async () => {
           datos.listaCorreos.splice(index, 1);
           await guardarEnNube();
@@ -989,7 +1019,6 @@ function configurarEventosUI() {
   document.getElementById("btn-registro").onclick = registrarUsuario;
   document.getElementById("btn-logout").onclick = () => signOut(auth);
 
-  // Permitir hacer login pulsando Intro (Enter) en usuario o contraseña
   const manejarEnterLogin = (e) => {
     if (e.key === "Enter") {
       e.preventDefault();
@@ -1014,9 +1043,13 @@ function configurarEventosUI() {
 
   document.querySelectorAll(".tab-btn").forEach(btn => {
     btn.onclick = () => {
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => {
+        b.classList.remove("active");
+        b.removeAttribute("aria-current");
+      });
       document.querySelectorAll(".vista").forEach(v => v.classList.remove("active"));
       btn.classList.add("active");
+      btn.setAttribute("aria-current", "page");
       document.getElementById(`vista-${btn.dataset.tab}`).classList.add("active");
     };
   });
@@ -1231,4 +1264,12 @@ function configurarEventosUI() {
       mostrarNotificacion("Correo añadido a la lista.", "exito");
     };
   }
+
+  // Cerrar cualquier modal abierto con la tecla Escape
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    document.querySelectorAll(".modal:not(.oculto)").forEach(modal => {
+      modal.classList.add("oculto");
+    });
+  });
 }

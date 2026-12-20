@@ -11,15 +11,15 @@
 
 <body>
 
-  <!-- BARRA SUPERIOR: Izquierda (Tema) | Centro (Navegación) | Derecha (Usuario) -->
+  <!-- ==================== CABECERA ==================== -->
   <header class="topbar">
     <div class="topbar-left">
       <button id="btn-tema" class="btn-icono" title="Cambiar tema claro/oscuro" aria-label="Cambiar tema"></button>
       <img id="logo-tiza" src="logo-tiza-claro.png" alt="Logo de Tiza" class="logo-topbar">
     </div>
 
-    <nav class="tabs topbar-center" id="nav-tabs">
-      <button class="tab-btn active" data-tab="calendario">
+    <nav class="tabs topbar-center" id="nav-tabs" aria-label="Navegación principal">
+      <button class="tab-btn active" data-tab="calendario" aria-current="page">
         <img src="icono-calendario.png" alt="" class="icono-tab">
         Calendario
       </button>
@@ -30,11 +30,13 @@
     </nav>
 
     <div class="topbar-right">
-      <!-- Formulario de Login / Registro (Delegados) -->
+      <!-- Login / Registro (Delegados) -->
       <div class="auth-wrapper" id="auth-box">
         <div class="login-box login-form-grid">
-          <input type="text" id="input-usuario" placeholder="Usuario clase" autocomplete="username">
-          <input type="password" id="input-password" placeholder="Contraseña (6+)" autocomplete="current-password">
+          <input type="text" id="input-usuario" placeholder="Usuario clase" autocomplete="username"
+            aria-label="Usuario de la clase">
+          <input type="password" id="input-password" placeholder="Contraseña (6+)" autocomplete="current-password"
+            aria-label="Contraseña">
           <button id="btn-login">Entrar</button>
           <button id="btn-registro">Crear clase</button>
         </div>
@@ -44,7 +46,7 @@
         </p>
       </div>
 
-      <!-- Barra cuando el delegado tiene sesión iniciada -->
+      <!-- Sesión iniciada (Delegado) -->
       <div class="login-box oculto" id="user-logged-box">
         <span class="badge-usuario">
           <img src="icono-usuario.png" alt="" class="icono-tab">
@@ -57,7 +59,7 @@
         <button id="btn-logout">Salir</button>
       </div>
 
-      <!-- Aviso cuando un alumno entra por el enlace compartido -->
+      <!-- Modo solo lectura (Enlace compartido) -->
       <div class="login-box oculto" id="readonly-box">
         <span class="badge-readonly">Modo lectura</span>
         <button id="btn-salir-lectura">Soy delegado</button>
@@ -65,26 +67,25 @@
     </div>
   </header>
 
-  <!-- VISTA 1: CALENDARIO -->
+  <!-- ==================== VISTA: CALENDARIO ==================== -->
   <main id="vista-calendario" class="vista active">
     <div class="layout-principal">
 
-      <!-- COLUMNA IZQUIERDA: Cuadrícula interactiva -->
-      <section class="calendario-contenedor">
+      <section class="calendario-contenedor" aria-label="Calendario mensual">
         <div class="calendario-controles">
           <div class="nav-mes">
-            <button id="mes-anterior" title="Mes anterior">◀</button>
+            <button id="mes-anterior" title="Mes anterior" aria-label="Mes anterior">◀</button>
             <button id="btn-hoy" title="Volver al mes actual">Hoy</button>
-            <button id="mes-siguiente" title="Mes siguiente">▶</button>
+            <button id="mes-siguiente" title="Mes siguiente" aria-label="Mes siguiente">▶</button>
           </div>
-          <h2 id="mes-titulo">Diciembre 2026</h2>
+          <h2 id="mes-titulo" aria-live="polite">Diciembre 2026</h2>
           <span class="ayuda-clic" id="texto-ayuda-clic">
             <img src="icono-bombilla.png" alt="" class="icono-tab">
             Haz clic en un día para añadir evento
           </span>
         </div>
 
-        <div class="dias-semana">
+        <div class="dias-semana" aria-hidden="true">
           <div>L</div>
           <div>M</div>
           <div>X</div>
@@ -97,7 +98,7 @@
         <div id="grid-calendario" class="grid-calendario"></div>
       </section>
 
-      <!-- COLUMNA DERECHA: Panel lateral -->
+      <!-- Panel lateral -->
       <aside class="panel-lateral">
         <div class="acciones-rapidas" id="acciones-delegado">
           <button id="btn-abrir-evento" class="btn-accion">Añadir evento</button>
@@ -105,7 +106,6 @@
           <button id="btn-abrir-examen" class="btn-accion">Añadir examen</button>
         </div>
 
-        <!-- Próximos 7 días -->
         <div class="caja-lateral">
           <div class="caja-header">
             <h3>Próximos 7 días</h3>
@@ -131,7 +131,6 @@
           <ul id="lista-proximos" class="lista-eventos"></ul>
         </div>
 
-        <!-- Leyenda -->
         <div class="caja-lateral">
           <h3>Leyenda</h3>
           <ul id="lista-leyenda" class="lista-leyenda"></ul>
@@ -141,15 +140,17 @@
     </div>
   </main>
 
-  <!-- VISTA 2: CONFIGURACIÓN (Solo Delegado) -->
+  <!-- ==================== VISTA: CONFIGURACIÓN ==================== -->
   <main id="vista-config" class="vista">
     <div class="config-contenedor">
 
       <section class="caja-config">
         <h3>Asignaturas / Módulos</h3>
         <form id="form-asignatura" class="form-inline">
-          <input type="text" id="nombre-asignatura" placeholder="Ej. Matemáticas / Programación" required>
-          <input type="color" id="color-asignatura" value="#3b82f6" title="Color">
+          <input type="text" id="nombre-asignatura" placeholder="Ej. Matemáticas / Programación"
+            aria-label="Nombre de la asignatura o módulo" required>
+          <input type="color" id="color-asignatura" value="#3b82f6" title="Color"
+            aria-label="Color de la asignatura">
           <button type="submit">Agregar</button>
         </form>
         <ul id="config-lista-asignaturas" class="lista-config"></ul>
@@ -190,7 +191,7 @@
         </div>
       </section>
 
-      <div class="caja-config">
+      <section class="caja-config">
         <h3>Avisos por correo</h3>
         <p class="texto-ayuda">Añade los correos de alumnos o familias. Al pulsar el icono del sobre en
           <strong>Próximos 7 días</strong> se enviará desde <strong>calendariotiza@gmail.com</strong> en copia oculta
@@ -198,19 +199,20 @@
         </p>
 
         <form id="form-correo-aviso" class="form-inline">
-          <input type="email" id="input-correo-aviso" placeholder="correo@ejemplo.com" required
-            style="flex: 1; min-width: 180px;">
+          <input type="email" id="input-correo-aviso" placeholder="correo@ejemplo.com"
+            aria-label="Correo electrónico para avisos" required style="flex: 1; min-width: 180px;">
           <button type="submit" class="btn-primario">Añadir</button>
         </form>
 
         <ul id="config-lista-correos" class="lista-config"></ul>
-      </div>
+      </section>
 
     </div>
   </main>
 
-  <!-- MODAL AÑADIR / EDITAR EVENTO (Delegado) -->
-  <div id="modal-evento" class="modal oculto">
+  <!-- ==================== MODALES ==================== -->
+  <!-- Añadir / Editar evento -->
+  <div id="modal-evento" class="modal oculto" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
     <div class="modal-contenido">
       <h3 id="modal-titulo">Añadir Evento</h3>
       <form id="form-evento">
@@ -248,12 +250,13 @@
     </div>
   </div>
 
-  <!-- MODAL DETALLE DEL DÍA (Para todos; con opciones extra para Delegado) -->
-  <div id="modal-detalle-dia" class="modal oculto">
+  <!-- Detalle del día -->
+  <div id="modal-detalle-dia" class="modal oculto" role="dialog" aria-modal="true"
+    aria-labelledby="detalle-fecha-titulo">
     <div class="modal-contenido modal-detalle">
       <div class="modal-detalle-header">
         <h3 id="detalle-fecha-titulo">Eventos del día</h3>
-        <button type="button" id="btn-cerrar-detalle" class="btn-cerrar-x" title="Cerrar">✕</button>
+        <button type="button" id="btn-cerrar-detalle" class="btn-cerrar-x" title="Cerrar" aria-label="Cerrar">✕</button>
       </div>
       <div id="detalle-lista-eventos" class="detalle-lista"></div>
       <div class="modal-botones modal-botones-split">
@@ -264,22 +267,13 @@
     </div>
   </div>
 
-  <!-- FOOTER -->
-  <footer class="footer-web">
-    <p>Para cualquier feedback o duda rellena el siguiente <a href="#" id="link-abrir-feedback">formulario</a></p>
-    <p class="recaptcha-notice">
-    Protegido por reCAPTCHA. Aplican la
-    <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Política de privacidad</a> y los
-    <a href="https://policies.google.com/terms" target="_blank" rel="noopener">Términos del servicio</a> de Google.
-  </p>
-  </footer>
-
-  <!-- MODAL FEEDBACK / CONTACTO -->
-  <div id="modal-feedback" class="modal oculto">
+  <!-- Feedback / Contacto -->
+  <div id="modal-feedback" class="modal oculto" role="dialog" aria-modal="true" aria-labelledby="feedback-titulo">
     <div class="modal-contenido">
       <div class="modal-detalle-header">
-        <h3>Enviar feedback o duda</h3>
-        <button type="button" id="btn-cerrar-feedback" class="btn-cerrar-x" title="Cerrar">✕</button>
+        <h3 id="feedback-titulo">Enviar feedback o duda</h3>
+        <button type="button" id="btn-cerrar-feedback" class="btn-cerrar-x" title="Cerrar"
+          aria-label="Cerrar">✕</button>
       </div>
       <form id="form-feedback">
         <label>Tu correo:
@@ -300,12 +294,12 @@
     </div>
   </div>
 
-  <!-- MODAL GUÍA DE ACCESO -->
-  <div id="modal-guia-login" class="modal oculto">
+  <!-- Guía de acceso -->
+  <div id="modal-guia-login" class="modal oculto" role="dialog" aria-modal="true" aria-labelledby="guia-titulo">
     <div class="modal-contenido modal-detalle">
       <div class="modal-detalle-header">
-        <h3>Guía de acceso para delegados</h3>
-        <button type="button" id="btn-cerrar-guia" class="btn-cerrar-x" title="Cerrar">✕</button>
+        <h3 id="guia-titulo">Guía de acceso para delegados</h3>
+        <button type="button" id="btn-cerrar-guia" class="btn-cerrar-x" title="Cerrar" aria-label="Cerrar">✕</button>
       </div>
       <div class="guia-cuerpo">
         <p>Para evitar que dos institutos o clases distintas coincidan al crear su cuenta, usa este formato para el
@@ -344,11 +338,8 @@
     </div>
   </div>
 
-  <!-- NOTIFICACIONES FLOTANTES (TOASTS) -->
-  <div id="toast-container" class="toast-container" aria-live="polite"></div>
-
-  <!-- MODAL DE CONFIRMACIÓN PERSONALIZADO -->
-  <div id="modal-confirm" class="modal oculto">
+  <!-- Confirmación -->
+  <div id="modal-confirm" class="modal oculto" role="dialog" aria-modal="true" aria-labelledby="confirm-titulo">
     <div class="modal-contenido" style="max-width: 380px;">
       <h3 id="confirm-titulo">Confirmar acción</h3>
       <p id="confirm-mensaje" class="texto-ayuda" style="margin: 12px 0; font-size: 0.92rem; color: var(--text-main);">
@@ -359,6 +350,18 @@
       </div>
     </div>
   </div>
+
+  <!-- ==================== FOOTER Y TOASTS ==================== -->
+  <footer class="footer-web">
+    <p>Para cualquier feedback o duda rellena el siguiente <a href="#" id="link-abrir-feedback">formulario</a></p>
+    <p class="recaptcha-notice">
+      Protegido por reCAPTCHA. Aplican la
+      <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Política de privacidad</a> y los
+      <a href="https://policies.google.com/terms" target="_blank" rel="noopener">Términos del servicio</a> de Google.
+    </p>
+  </footer>
+
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
   <script type="module" src="app.js"></script>
 </body>
