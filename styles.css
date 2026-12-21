@@ -457,7 +457,7 @@ body:not(.dark-mode) .tab-btn.active .icono-tab {
   border: 1px solid var(--border-color);
 }
 
-/* Botones de iconos (WhatsApp y Correo) en Próximos 7 días */
+/* Botones de iconos (WhatsApp, Correo y Exportar .ics) en Próximos 7 días */
 .acciones-proximos {
   display: inline-flex;
   align-items: center;
@@ -479,6 +479,11 @@ body:not(.dark-mode) .tab-btn.active .icono-tab {
 
 .btn-icono-accion svg {
   flex-shrink: 0;
+}
+
+/* Icono de exportar siempre blanco sobre el fondo azul del botón */
+#btn-exportar-ics img {
+  filter: invert(1) brightness(1.1);
 }
 
 .btn-whatsapp {
@@ -970,6 +975,22 @@ body:not(.dark-mode) .tab-btn.active .icono-tab {
   width: calc(100% + 6px);
 }
 
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.modal-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 10px;
+}
+
 .modal-botones {
   display: flex;
   justify-content: flex-end;
@@ -1152,7 +1173,7 @@ body.dark-mode #modal-detalle-dia #btn-cerrar-detalle-footer {
   flex-wrap: wrap;
 }
 
-/* Misma altura (36px) y alineación para Abrir Aula Virtual, Copiar enlace y Editar */
+/* Misma altura (36px) y alineación para Abrir Aula Virtual, Copiar enlace, Google Calendar y Editar */
 .btn-aula-virtual,
 .btn-copiar-enlace,
 .btn-editar-evento {
@@ -1188,7 +1209,8 @@ body.dark-mode #modal-detalle-dia #btn-cerrar-detalle-footer {
 }
 
 /* Invertir el icono a blanco automáticamente en modo oscuro */
-body.dark-mode .btn-editar-evento .icono-tab {
+body.dark-mode .btn-editar-evento .icono-tab,
+body.dark-mode .btn-copiar-enlace .icono-tab {
   filter: invert(1) brightness(1.1);
 }
 

@@ -371,6 +371,31 @@
     </div>
   </div>
 
+  <!-- Modal de ayuda tras descargar el archivo .ics -->
+<div id="modal-exportar-ics" class="modal oculto" role="dialog" aria-modal="true" aria-labelledby="ics-titulo">
+  <div class="modal-contenido">
+    <div class="modal-header">
+      <h2 id="ics-titulo">Calendario descargado (.ics)</h2>
+      <button type="button" id="btn-cerrar-ics" class="btn-cerrar-modal" aria-label="Cerrar">✕</button>
+    </div>
+    <p style="margin-top: 0;">Para añadir todos los eventos a tu <strong>Google Calendar</strong> desde el ordenador:</p>
+    <ol style="padding-left: 20px; line-height: 1.6;">
+      <li>Entra en <strong>calendar.google.com</strong>.</li>
+      <li>Pulsa el icono de <strong>Configuración</strong> (rueda dentada arriba a la derecha).</li>
+      <li>En el menú lateral izquierdo, ve a <strong>Importar y exportar</strong>.</li>
+      <li>Elige el archivo <strong>.ics</strong> que se acaba de descargar.</li>
+      <li>Selecciona en qué calendario quieres guardarlo y pulsa <strong>Importar</strong>.</li>
+    </ol>
+    <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 16px;">
+      💡 <strong>Consejo:</strong> Si usas iPhone, Mac o Outlook, solo tienes que abrir el archivo descargado para añadirlo. Ten en cuenta que si más adelante se añaden exámenes nuevos, tendrás que volver a descargarlo.
+    </p>
+    <div class="modal-footer">
+      <a href="https://calendar.google.com/calendar/u/0/r/settings/export" target="_blank" rel="noopener noreferrer" class="btn-secundario" style="text-decoration: none;">Abrir Google Calendar ↗</a>
+      <button type="button" id="btn-entendido-ics" class="btn-primario">Entendido</button>
+    </div>
+  </div>
+</div>
+
   <!-- ==================== FOOTER Y TOASTS ==================== -->
   <footer class="footer-web">
     <p>Para cualquier feedback o duda rellena el siguiente <a href="#" id="link-abrir-feedback">formulario</a></p>

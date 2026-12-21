@@ -970,7 +970,7 @@ function abrirDetalleDia(fechaISO) {
     }
 
     const urlGCal = generarUrlGoogleCalendar(ev);
-    const htmlGCal = `<a href="${urlGCal}" target="_blank" rel="noopener noreferrer" class="btn-copiar-enlace"><img src="media/icono-exportar.png" alt="" class="icono-tab"> Google Calendar</a>`;
+    const htmlGCal = `<a href="${urlGCal}" target="_blank" rel="noopener noreferrer" class="btn-copiar-enlace" aria-label="Añadir a Google Calendar (se abre en una pestaña nueva)"><img src="media/icono-exportar.png" alt="" class="icono-tab"> Google Calendar</a>`;
 
     let htmlEditar = "";
     if (!modoSoloLectura) {
@@ -1096,7 +1096,12 @@ function exportarCalendarioICS() {
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
 
-  mostrarNotificacion("Archivo .ics descargado. Impórtalo en Google Calendar → Configuración → Importar.", "exito", 5000);
+  const modalICS = document.getElementById("modal-exportar-ics");
+  if (modalICS) {
+    modalICS.classList.remove("oculto");
+  } else {
+    mostrarNotificacion("Archivo .ics descargado. Impórtalo en Google Calendar → Configuración → Importar.", "exito", 5000);
+  }
 }
 
 // --- EVENTOS UI ---
@@ -1354,6 +1359,21 @@ function configurarEventosUI() {
   modalGuiaLogin.onclick = (e) => {
     if (e.target === modalGuiaLogin) cerrarModalGuia();
   };
+
+  // --- MODAL EXPORTAR .ICS ---
+  const modalExportarICS = document.getElementById("modal-exportar-ics");
+  if (modalExportarICS) {
+    const cerrarModalICS = () => {
+      modalExportarICS.classList.add("oculto");
+      const btnOrigen = document.getElementById("btn-exportar-ics");
+      if (btnOrigen) btnOrigen.focus();
+    };
+    document.getElementById("btn-cerrar-ics").onclick = cerrarModalICS;
+    document.getElementById("btn-entendido-ics").onclick = cerrarModalICS;
+    modalExportarICS.onclick = (e) => {
+      if (e.target === modalExportarICS) cerrarModalICS();
+    };
+  }
 
   // --- AVISOS POR CORREO (EMAILJS) ---
   const formCorreoAviso = document.getElementById("form-correo-aviso");
