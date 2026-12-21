@@ -85,7 +85,7 @@ body.dark-mode .topbar {
 }
 
 .btn-hamburguesa {
-  display: none;
+  display: none !important;
 }
 
 .logo-topbar {
@@ -264,7 +264,7 @@ body:not(.dark-mode) .topbar .badge-readonly {
   }
 
   .btn-hamburguesa {
-    display: inline-flex;
+    display: inline-flex !important;
     order: 2;
   }
 
@@ -390,6 +390,16 @@ body.dark-mode .tab-btn:not(.active) {
   flex-shrink: 0;
 }
 
+.icono-inline {
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: 4px;
+}
+
+body.dark-mode .icono-inline {
+  filter: invert(1) brightness(1.1);
+}
+
 /* Alinear icono y texto en horizontal y mantener la misma altura que Salir */
 #btn-compartir-clase {
   display: inline-flex;
@@ -424,6 +434,35 @@ body:not(.dark-mode) .tab-btn.active .icono-tab {
   background: var(--accent);
   color: white;
   border-color: var(--accent);
+}
+
+/* Botón secundario (usado en "Abrir Google Calendar ↗") */
+.btn-secundario {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px;
+  box-sizing: border-box;
+  border-radius: 6px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-decoration: none;
+  background: var(--bg-control);
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+  white-space: nowrap;
+}
+
+.btn-secundario:hover {
+  opacity: 0.88;
+}
+
+body.dark-mode .btn-secundario {
+  background: #334155;
+  color: #f1f5f9;
+  border-color: #475569;
 }
 
 .badge-usuario {
