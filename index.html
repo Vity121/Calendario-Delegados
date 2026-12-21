@@ -19,8 +19,10 @@
     </div>
 
     <!-- Botón hamburguesa (solo visible en móvil) -->
-    <button id="btn-menu-movil" class="btn-icono btn-hamburguesa" aria-label="Abrir menú" aria-expanded="false" aria-controls="nav-tabs">
-      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <button id="btn-menu-movil" class="btn-icono btn-hamburguesa" aria-label="Abrir menú" aria-expanded="false"
+      aria-controls="nav-tabs">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <line x1="3" y1="6" x2="21" y2="6"></line>
         <line x1="3" y1="12" x2="21" y2="12"></line>
         <line x1="3" y1="18" x2="21" y2="18"></line>
@@ -135,6 +137,16 @@
                   <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
                 </svg>
               </button>
+              <button id="btn-exportar-ics" class="btn-icono-accion" style="background-color: #4285F4;"
+                title="Descargar calendario (.ics) para Google Calendar"
+                aria-label="Exportar todo el calendario (.ics)">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+              </button>
             </div>
           </div>
           <ul id="lista-proximos" class="lista-eventos"></ul>
@@ -158,8 +170,7 @@
         <form id="form-asignatura" class="form-inline">
           <input type="text" id="nombre-asignatura" placeholder="Ej. Matemáticas / Programación"
             aria-label="Nombre de la asignatura o módulo" required>
-          <input type="color" id="color-asignatura" value="#3b82f6" title="Color"
-            aria-label="Color de la asignatura">
+          <input type="color" id="color-asignatura" value="#3b82f6" title="Color" aria-label="Color de la asignatura">
           <button type="submit">Agregar</button>
         </form>
         <ul id="config-lista-asignaturas" class="lista-config"></ul>

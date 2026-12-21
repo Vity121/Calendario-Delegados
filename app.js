@@ -969,12 +969,13 @@ function abrirDetalleDia(fechaISO) {
       `;
     }
 
+    const urlGCal = generarUrlGoogleCalendar(ev);
+    const htmlGCal = `<a href="${urlGCal}" target="_blank" rel="noopener noreferrer" class="btn-copiar-enlace"><img src="media/icono-exportar.png" alt="" class="icono-tab"> Google Calendar</a>`;
+
     let htmlEditar = "";
     if (!modoSoloLectura) {
       htmlEditar = `<button type="button" class="btn-editar-evento" data-id="${ev.id}"><img src="media/icono-lapiz.png" alt="" class="icono-tab"> Editar</button>`;
     }
-
-    const tieneAcciones = htmlEnlace !== "" || htmlEditar !== "";
 
     card.innerHTML = `
       <div class="tarjeta-detalle-top">
@@ -983,7 +984,7 @@ function abrirDetalleDia(fechaISO) {
       </div>
       <div class="tarjeta-detalle-titulo">${ev.titulo}</div>
       ${ev.descripcion ? `<div class="tarjeta-detalle-desc">${ev.descripcion}</div>` : ""}
-      ${tieneAcciones ? `<div class="tarjeta-detalle-acciones">${htmlEnlace}${htmlEditar}</div>` : ""}
+      <div class="tarjeta-detalle-acciones">${htmlEnlace}${htmlGCal}${htmlEditar}</div>
     `;
 
     contenedor.appendChild(card);
@@ -991,6 +992,7 @@ function abrirDetalleDia(fechaISO) {
 
   contenedor.querySelectorAll(".btn-copiar-enlace").forEach(btn => {
     btn.onclick = () => {
+      if (!btn.dataset.url) return;
       navigator.clipboard.writeText(btn.dataset.url).then(() => {
         btn.textContent = "¡Copiado!";
         setTimeout(() => btn.textContent = "Copiar enlace", 1500);
@@ -1006,6 +1008,95 @@ function abrirDetalleDia(fechaISO) {
   });
 
   document.getElementById("modal-detalle-dia").classList.remove("oculto");
+}
+
+// --- EXPORTAR A GOOGLE CALENDAR (Enlace directo y archivo .ics) ---
+function generarUrlGoogleCalendar(ev) {
+  const asig = datos.asignaturas.find(a => a.id === ev.asignaturaId);
+  const nombreAsig = asig ? asig.nombre : "General";
+  const tipoTexto = ev.tipo === "examen" ? "Examen" : "Entrega";
+  const titulo = `[${nombreAsig}] ${ev.titulo} (${tipoTexto})`;
+
+  const fechaInicio = ev.fecha.replace(/-/g, "");
+  const dtFin = new Date(ev.fecha + "T00:00:00");
+  dtFin.setDate(dtFin.getDate() + 1);
+  const fechaFin = dtFin.toISOString().split("T")[0].replace(/-/g, "");
+
+  let detalles = "";
+  if (ev.descripcion) detalles += `${ev.descripcion}\n\n`;
+  if (ev.enlace && ev.enlace.trim() !== "") detalles += `Aula Virtual: ${ev.enlace.trim()}`;
+
+  const params = new URLSearchParams({
+    action: "TEMPLATE",
+    text: titulo,
+    dates: `${fechaInicio}/${fechaFin}`,
+    details: detalles.trim()
+  });
+
+  return `https://calendar.google.com/calendar/render?${params.toString()}`;
+}
+
+function exportarCalendarioICS() {
+  if (!datos.eventos || datos.eventos.length === 0) {
+    return mostrarNotificacion("No hay eventos en el calendario para exportar.", "aviso");
+  }
+
+  const escaparICS = (str = "") =>
+    String(str)
+      .replace(/\\/g, "\\\\")
+      .replace(/;/g, "\\;")
+      .replace(/,/g, "\\,")
+      .replace(/\n/g, "\\n");
+
+  const ahoraUTC = new Date().toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
+
+  let ics = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//Calendario Tiza//ES",
+    "CALSCALE:GREGORIAN",
+    "METHOD:PUBLISH"
+  ];
+
+  datos.eventos.forEach(ev => {
+    const asig = datos.asignaturas.find(a => a.id === ev.asignaturaId);
+    const nombreAsig = asig ? asig.nombre : "General";
+    const tipoTexto = ev.tipo === "examen" ? "Examen" : "Entrega";
+    const summary = `[${nombreAsig}] ${ev.titulo} (${tipoTexto})`;
+
+    const fechaInicio = ev.fecha.replace(/-/g, "");
+    const dtFin = new Date(ev.fecha + "T00:00:00");
+    dtFin.setDate(dtFin.getDate() + 1);
+    const fechaFin = dtFin.toISOString().split("T")[0].replace(/-/g, "");
+
+    let desc = ev.descripcion ? ev.descripcion : "";
+    if (ev.enlace && ev.enlace.trim() !== "") {
+      desc += (desc ? "\n\n" : "") + `Aula Virtual: ${ev.enlace.trim()}`;
+    }
+
+    ics.push("BEGIN:VEVENT");
+    ics.push(`UID:${ev.id}@calendariotiza.es`);
+    ics.push(`DTSTAMP:${ahoraUTC}`);
+    ics.push(`DTSTART;VALUE=DATE:${fechaInicio}`);
+    ics.push(`DTEND;VALUE=DATE:${fechaFin}`);
+    ics.push(`SUMMARY:${escaparICS(summary)}`);
+    if (desc) ics.push(`DESCRIPTION:${escaparICS(desc)}`);
+    ics.push("END:VEVENT");
+  });
+
+  ics.push("END:VCALENDAR");
+
+  const blob = new Blob([ics.join("\r\n")], { type: "text/calendar;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `calendario-${nombreUsuarioActual || "clase"}.ics`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+
+  mostrarNotificacion("Archivo .ics descargado. Impórtalo en Google Calendar → Configuración → Importar.", "exito", 5000);
 }
 
 // --- EVENTOS UI ---
@@ -1078,6 +1169,9 @@ function configurarEventosUI() {
 
   document.getElementById("btn-copiar-wa").onclick = copiarParaWhatsApp;
   document.getElementById("btn-copiar-email").onclick = manejarBotonCorreoInteligente;
+
+  const btnExportarICS = document.getElementById("btn-exportar-ics");
+  if (btnExportarICS) btnExportarICS.onclick = exportarCalendarioICS;
 
   document.getElementById("btn-abrir-entrega").onclick = () => abrirModal("entrega");
   document.getElementById("btn-abrir-examen").onclick = () => abrirModal("examen");
